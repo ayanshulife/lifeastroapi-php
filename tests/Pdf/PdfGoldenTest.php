@@ -6,6 +6,7 @@ namespace LifeAstroApi\Tests\Pdf;
 
 use LifeAstroApi\Pdf\Branding;
 use LifeAstroApi\Pdf\Reports;
+use LifeAstroApi\Tests\Support\HtmlDiff;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -69,29 +70,8 @@ final class PdfGoldenTest extends TestCase
         $html = $render($data, $branding === null ? null : Branding::fromArray($branding));
         self::assertIsString($html);
         if ($html !== $expected) {
-            self::fail(self::firstDifference($id, $expected, $html));
+            self::fail(HtmlDiff::firstDifference($id, $expected, $html));
         }
         $this->addToAssertionCount(1);
-    }
-
-    /** A readable message around the first byte that differs. */
-    private static function firstDifference(string $id, string $expected, string $actual): string
-    {
-        $max = min(\strlen($expected), \strlen($actual));
-        $at = 0;
-        while ($at < $max && $expected[$at] === $actual[$at]) {
-            $at++;
-        }
-        $line = substr_count($expected, "\n", 0, $at) + 1;
-        $from = max(0, $at - 150);
-
-        return sprintf(
-            "%s differs from Node at byte %d (line %d).\n--- expected (Node) ---\n%s\n--- actual (PHP) ---\n%s\n",
-            $id,
-            $at,
-            $line,
-            mb_strcut($expected, $from, 400),
-            mb_strcut($actual, $from, 400),
-        );
     }
 }

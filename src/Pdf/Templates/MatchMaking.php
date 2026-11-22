@@ -41,7 +41,7 @@ final class MatchMaking
             'title_match' => 'कुंडली मिलान — मिलान पात्रता',
             'born' => 'जन्म',
             'generated' => 'तैयार',
-            'section_ashtakoota' => 'अष्टकूट — 8 गुण मिलान',
+            'section_ashtakoota' => 'अष्टकूट — 36 गुण मिलान',
             'section_doshas' => 'दोष',
             'section_final' => 'अंतिम निष्कर्ष',
             'koota' => 'कूट',
@@ -58,7 +58,7 @@ final class MatchMaking
             'title_match' => 'कुंडली जुळवणी — मिलन पात्रता',
             'born' => 'जन्म',
             'generated' => 'तयार',
-            'section_ashtakoota' => 'अष्टकूट — 8 गुण जुळवणी',
+            'section_ashtakoota' => 'अष्टकूट — 36 गुण जुळवणी',
             'section_doshas' => 'दोष',
             'section_final' => 'अंतिम निष्कर्ष',
             'koota' => 'कूट',
@@ -143,7 +143,7 @@ final class MatchMaking
             'title_match' => 'કુંડળી મેળાપ: વિવાહ પાત્રતા',
             'born' => 'જન્મ',
             'generated' => 'તૈયાર',
-            'section_ashtakoota' => 'અષ્ટકૂટ: 8 ગુણ મેળાપ',
+            'section_ashtakoota' => 'અષ્ટકૂટ: 36 ગુણ મેળાપ',
             'section_doshas' => 'દોષ',
             'section_final' => 'અંતિમ નિષ્કર્ષ',
             'koota' => 'કૂટ',
@@ -160,7 +160,7 @@ final class MatchMaking
             'title_match' => 'কুণ্ডলী মিলন: যোটক বিচার',
             'born' => 'জন্ম',
             'generated' => 'তৈরি',
-            'section_ashtakoota' => 'অষ্টকূট: 8 গুণের মিলন',
+            'section_ashtakoota' => 'অষ্টকূট: 36 গুণের মিলন',
             'section_doshas' => 'দোষ',
             'section_final' => 'চূড়ান্ত সিদ্ধান্ত',
             'koota' => 'কূট',
@@ -172,6 +172,23 @@ final class MatchMaking
             'ashtakoota_verdict' => 'অষ্টকূটের সিদ্ধান্ত',
             'mangal_dosha' => 'মাঙ্গলিক দোষ',
             'nadi_dosha' => 'নাড়ী দোষ',
+        ],
+        'pa' => [
+            'title_match' => 'ਕੁੰਡਲੀ ਮਿਲਾਨ: ਮੇਲ ਦੀ ਯੋਗਤਾ',
+            'born' => 'ਜਨਮ',
+            'generated' => 'ਤਿਆਰ',
+            'section_ashtakoota' => 'ਅਸ਼ਟਕੂਟ: 36 ਗੁਣਾਂ ਦਾ ਮਿਲਾਨ',
+            'section_doshas' => 'ਦੋਸ਼',
+            'section_final' => 'ਅੰਤਿਮ ਨਤੀਜਾ',
+            'koota' => 'ਕੂਟ',
+            'max' => 'ਵੱਧ ਤੋਂ ਵੱਧ',
+            'score' => 'ਅੰਕ',
+            'details' => 'ਵੇਰਵਾ',
+            'total' => 'ਕੁੱਲ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'ashtakoota_verdict' => 'ਅਸ਼ਟਕੂਟ ਦਾ ਨਤੀਜਾ',
+            'mangal_dosha' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼',
+            'nadi_dosha' => 'ਨਾੜੀ ਦੋਸ਼',
         ],
     ];
 
@@ -229,6 +246,12 @@ final class MatchMaking
             'fair' => 'সাধারণ',
             'good' => 'ভালো',
             'excellent' => 'উত্তম',
+        ],
+        'pa' => [
+            'poor' => 'ਪ੍ਰਤੀਕੂਲ',
+            'fair' => 'ਸਾਧਾਰਨ',
+            'good' => 'ਚੰਗਾ',
+            'excellent' => 'ਉੱਤਮ',
         ],
     ];
 
@@ -347,6 +370,25 @@ final class MatchMaking
             'nadiExempted' => 'নাড়ী দোষ আছে, তবে শাস্ত্রীয় ব্যতিক্রমের কারণে তা খণ্ডিত হয় ({0})',
             'nadiHigh' => 'নাড়ী দোষ: দুজনেরই একই নাড়ী ({0})। শাস্ত্রমতে প্রতিকূল।',
         ],
+        'pa' => [
+            'verdict' => [
+                'excellent' => 'ਉੱਤਮ ਮਿਲਾਨ: ਸਾਰੇ ਖੇਤਰਾਂ ਵਿੱਚ ਤਾਲਮੇਲ ਦੀ ਸੰਭਾਵਨਾ ਵੱਧ ਹੈ।',
+                'good' => 'ਚੰਗਾ ਮਿਲਾਨ: ਵਿਆਹ ਲਈ ਅਨੁਕੂਲ ਯੋਗ।',
+                'fair' => 'ਸਾਧਾਰਨ ਮਿਲਾਨ: ਕੁਝ ਕੂਟਾਂ ਵਿੱਚ ਕਮੀ ਹੈ, ਪਰ ਅੱਗੇ ਵਧਿਆ ਜਾ ਸਕਦਾ ਹੈ।',
+                'poor' => 'ਘੱਟ ਮਿਲਾਨ: ਕਈ ਕੂਟਾਂ ਵਿੱਚ ਕਮੀ ਹੈ, ਸੋਚ-ਸਮਝ ਕੇ ਵਿਚਾਰ ਕਰਨਾ ਜ਼ਰੂਰੀ ਹੈ।',
+            ],
+            'mangalNotComputed' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋਈ: ਜਨਮ ਸਥਾਨ (ਅਕਸ਼ਾਂਸ਼/ਦੇਸ਼ਾਂਤਰ) ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ।',
+            'mangalNone' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ਨਹੀਂ ਹੈ।',
+            'typePurn' => 'ਪੂਰਨ',
+            'typeMild' => 'ਹਲਕਾ',
+            'fromLagna' => 'ਲਗਨ ਤੋਂ {0}',
+            'fromMoon' => 'ਚੰਦਰਮਾ ਤੋਂ {0}',
+            'mangal' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ({0}), ਭਾਵ: {1}।',
+            'cancelled' => ' ਨਿਵਾਰਨ: ',
+            'nadiNone' => 'ਨਾੜੀ ਦੋਸ਼ ਨਹੀਂ ਹੈ। (ਵਰ: {0}, ਲਾੜੀ: {1})',
+            'nadiExempted' => 'ਨਾੜੀ ਦੋਸ਼ ਹੈ, ਪਰ ਸ਼ਾਸਤਰੀ ਛੋਟ ਕਾਰਨ ਇਸ ਦਾ ਨਿਵਾਰਨ ਹੋ ਜਾਂਦਾ ਹੈ ({0})',
+            'nadiHigh' => 'ਨਾੜੀ ਦੋਸ਼: ਦੋਹਾਂ ਦੀ ਨਾੜੀ ਇੱਕੋ ਹੈ ({0})। ਸ਼ਾਸਤਰ ਅਨੁਸਾਰ ਪ੍ਰਤੀਕੂਲ।',
+        ],
     ];
 
     private const EXTRA_CSS = '
@@ -355,6 +397,7 @@ final class MatchMaking
 .cover .subject-col h2 { color: var(--brand-primary); border: none; font-size: 18pt; margin-bottom: 4mm; padding: 0; }
 .cover .subject-col .meta { color: var(--brand-secondary); font-size: 10pt; }
 .cover .vs { align-self: center; font-size: 24pt; color: var(--brand-secondary); padding: 0 8mm; }
+th.score { text-align: right; }
 td.score { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 tr.total td { background: #fafafa; font-weight: 700; border-top: 2px solid var(--brand-primary); border-bottom: none; }
 .verdict { margin-top: 6mm; padding: 5mm; border: 1px solid var(--brand-primary); border-radius: 3mm; background: #fafafa; }
@@ -376,7 +419,7 @@ tr.total td { background: #fafafa; font-weight: 700; border-top: 2px solid var(-
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $resolved = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $locale = isset($data['Locale']) ? Js::str($data['Locale']) : null;
         $t = Shared::makeLabeler(self::LABELS, $locale);
@@ -427,8 +470,8 @@ tr.total td { background: #fafafa; font-weight: 700; border-top: 2px solid var(-
   <thead>
     <tr>
       <th>' . $esc($t('koota')) . '</th>
-      <th>' . $esc($t('max')) . '</th>
-      <th>' . $esc($t('score')) . '</th>
+      <th class="score">' . $esc($t('max')) . '</th>
+      <th class="score">' . $esc($t('score')) . '</th>
       <th>' . $esc($t('details')) . '</th>
     </tr>
   </thead>

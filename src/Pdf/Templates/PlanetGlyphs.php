@@ -74,13 +74,18 @@ final class PlanetGlyphs
         'अरुण' => 'Uranus',
         'वरुण' => 'Neptune',
         'यम' => 'Pluto',
+        'मंगळ' => 'Mars',
+        'बृहस्पती' => 'Jupiter',
+        'शनी' => 'Saturn',
+        'राहू' => 'Rahu',
+        'केतू' => 'Ketu',
     ];
 
     private function __construct()
     {
     }
 
-    /** The glyph SVG for a planet name (English, Devanagari or te/ta/kn/ml/gu/bn), or ''. */
+    /** The glyph SVG for a planet name (English, Devanagari or te/ta/kn/ml/gu/bn/pa), or ''. */
     public static function planetGlyph(mixed $name): string
     {
         if (!Js::truthy($name)) {

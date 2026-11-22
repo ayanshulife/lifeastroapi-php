@@ -17,6 +17,12 @@ final class WebSocketClient
 
     private bool $open = true;
 
+    /** stream_select() also fails when a signal interrupts it; this many in a row is a real error. */
+    private const MAX_SELECT_FAILURES = 100;
+
+    /** Bytes of a frame were read and the rest was not yet. */
+    private bool $inFrame = false;
+
     /** @param resource $stream */
     private function __construct($stream)
     {
@@ -85,8 +91,23 @@ final class WebSocketClient
      */
     public function receive(float $deadline): string
     {
+        try {
+            return $this->nextMessage($deadline);
+        } finally {
+            // Left inside a frame (a timeout, or an exception from a signal handler, such as a queue
+            // worker's timeout): what follows on this connection can no longer be framed.
+            if ($this->inFrame) {
+                $this->disconnect();
+            }
+        }
+    }
+
+    /** @throws PdfException */
+    private function nextMessage(float $deadline): string
+    {
         $message = '';
         while (true) {
+            $this->inFrame = $message !== '';
             $head = $this->read(2, $deadline);
             $fin = (\ord($head[0]) & 0x80) !== 0;
             $opcode = \ord($head[0]) & 0x0F;
@@ -104,7 +125,7 @@ final class WebSocketClient
             }
 
             if ($opcode === 0x8) {
-                $this->open = false;
+                $this->disconnect();
                 throw new PdfException('The browser closed the DevTools connection');
             }
             if ($opcode === 0x9) {
@@ -116,9 +137,16 @@ final class WebSocketClient
             }
             $message .= $payload;
             if ($fin) {
+                $this->inFrame = false;
+
                 return $message;
             }
         }
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->open;
     }
 
     public function close(): void
@@ -126,13 +154,20 @@ final class WebSocketClient
         if (!$this->open) {
             return;
         }
-        $this->open = false;
         try {
             $this->sendControl(0x8, pack('n', 1000));
         } catch (PdfException) {
             // Already gone.
         }
-        fclose($this->stream);
+        $this->disconnect();
+    }
+
+    private function disconnect(): void
+    {
+        if ($this->open) {
+            $this->open = false;
+            fclose($this->stream);
+        }
     }
 
     private function sendControl(int $opcode, string $payload): void
@@ -145,46 +180,84 @@ final class WebSocketClient
 
     private function write(string $bytes): void
     {
+        $this->assertOpen();
         $offset = 0;
         $total = \strlen($bytes);
-        while ($offset < $total) {
-            $n = @fwrite($this->stream, substr($bytes, $offset, 1 << 20));
-            if ($n === false || $n === 0) {
-                $this->open = false;
-                throw new PdfException('DevTools connection lost while sending');
+        try {
+            while ($offset < $total) {
+                $part = substr($bytes, $offset, 1 << 20);
+                $n = @fwrite($this->openStream(), $part);
+                if ($n === false || $n === 0) {
+                    throw new PdfException('DevTools connection lost while sending');
+                }
+                $offset += $n;
             }
-            $offset += $n;
+        } finally {
+            if ($offset < $total) {
+                $this->disconnect();
+            }
         }
     }
 
     private function read(int $length, float $deadline): string
     {
+        $this->assertOpen();
         $out = '';
+        $failures = 0;
         while (\strlen($out) < $length) {
             $left = $deadline - microtime(true);
             if ($left <= 0) {
                 throw new PdfException('Timed out waiting for the browser');
             }
-            $read = [$this->stream];
             $write = null;
             $except = null;
             $seconds = (int) floor($left);
-            $ready = @stream_select($read, $write, $except, $seconds, (int) (($left - $seconds) * 1_000_000));
+            $micros = (int) (($left - $seconds) * 1_000_000);
+            $read = [$this->openStream()];
+            $ready = @stream_select($read, $write, $except, $seconds, $micros);
             if ($ready === false) {
-                throw new PdfException('DevTools connection error');
+                // A signal (a queue worker's SIGTERM or SIGALRM) only interrupts the wait.
+                if (++$failures > self::MAX_SELECT_FAILURES) {
+                    throw new PdfException('DevTools connection error');
+                }
+                usleep(1000);
+                continue;
             }
+            $failures = 0;
             if ($ready === 0) {
                 continue;
             }
-            $chunk = fread($this->stream, max(1, min($length - \strlen($out), 1 << 20)));
-            if ($chunk === false || ($chunk === '' && feof($this->stream))) {
-                $this->open = false;
+            $wanted = max(1, min($length - \strlen($out), 1 << 20));
+            $this->inFrame = true;
+            $chunk = fread($this->openStream(), $wanted);
+            if ($chunk === false || ($chunk === '' && feof($this->openStream()))) {
+                $this->disconnect();
                 throw new PdfException('DevTools connection closed');
             }
             $out .= $chunk;
         }
 
         return $out;
+    }
+
+    /**
+     * The stream, for one use right away: a signal handler may close() at any call, and a closed
+     * stream is a TypeError in PHP 8.
+     *
+     * @return resource
+     */
+    private function openStream()
+    {
+        $this->assertOpen();
+
+        return $this->stream;
+    }
+
+    private function assertOpen(): void
+    {
+        if (!$this->open) {
+            throw new PdfException('The connection to the browser is closed; launch a new ChromePdfEngine');
+        }
     }
 
     private static function unpackInt(string $format, string $bytes): int

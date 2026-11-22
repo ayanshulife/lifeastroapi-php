@@ -12,8 +12,8 @@ use LifeAstroApi\Pdf\Shared;
  * Mangal Dosha (Manglik) report -> HTML. A port of the Node.js SDK's
  * src/pdf/templates/mangalDosha.ts (byte-identical output, golden-tested).
  *
- * The te/ta/kn/ml/gu/bn prose functions of the Node file are tables here: `{hs}`, `{sign}`,
- * `{houses}` and `{sev}` mark where the Node template literal interpolates.
+ * The te/ta/kn/ml/gu/bn/pa prose functions of the Node file are tables here: `{0}`, `{1}` and
+ * `{2}` are the function's arguments, in order (see tool/ts-tables.mjs).
  *
  * @internal Use {@see \LifeAstroApi\Pdf\Reports::renderMangalDoshaHtml()}.
  */
@@ -181,6 +181,24 @@ final class MangalDosha
             'diagnosis' => 'নির্ণয়',
             'cancellation_intro' => 'শাস্ত্রীয় নিয়ম অনুযায়ী নিচের কারণগুলোর জন্য দোষের পরিহার হয়:',
             'remedies_intro' => 'মাঙ্গলিক দোষের জন্য সাধারণত যে প্রথাগত প্রতিকারগুলোর কথা বলা হয়, সেগুলো নিচে দেওয়া হলো। কোনো প্রতিকার শুরু করার আগে নিজের কুণ্ডলী ভালো করে দেখে নেবেন:',
+        ],
+        'pa' => [
+            'title_mangal' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ਰਿਪੋਰਟ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'ascendant' => 'ਲਗਨ',
+            'section_diagnostic' => 'ਵਿਸ਼ਲੇਸ਼ਣ',
+            'section_cancellation' => 'ਦੋਸ਼ ਦਾ ਪਰਿਹਾਰ',
+            'section_marriage' => 'ਵਿਆਹ ਉੱਤੇ ਪ੍ਰਭਾਵ',
+            'section_remedies' => 'ਸੁਝਾਏ ਗਏ ਉਪਾਅ',
+            'mars_sign' => 'ਮੰਗਲ ਦੀ ਰਾਸ਼ੀ',
+            'mars_nakshatra' => 'ਮੰਗਲ ਦਾ ਨਛੱਤਰ',
+            'mars_houses' => 'ਮੰਗਲ ਦੇ ਭਾਵ',
+            'pada' => 'ਪਦ',
+            'diagnosis' => 'ਨਿਦਾਨ',
+            'cancellation_intro' => 'ਸ਼ਾਸਤਰੀ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਹੇਠ ਲਿਖੇ ਕਾਰਨਾਂ ਨਾਲ ਦੋਸ਼ ਦਾ ਪਰਿਹਾਰ ਹੁੰਦਾ ਹੈ:',
+            'remedies_intro' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ਲਈ ਆਮ ਤੌਰ \'ਤੇ ਸੁਝਾਏ ਜਾਂਦੇ ਰਵਾਇਤੀ ਉਪਾਅ ਹੇਠਾਂ ਦਿੱਤੇ ਗਏ ਹਨ। ਕੋਈ ਵੀ ਉਪਾਅ ਅਪਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀ ਕੁੰਡਲੀ ਚੰਗੀ ਤਰ੍ਹਾਂ ਜਾਂਚ ਲਓ:',
         ],
     ];
 
@@ -356,6 +374,25 @@ final class MangalDosha
                 'মঙ্গল-সংক্রান্ত বিশেষ প্রতিকারের দরকার নেই। নিয়মিত আধ্যাত্মিক অভ্যাস চালিয়ে যান।',
             ],
         ],
+        'pa' => [
+            'purn' => [
+                'ਰੋਜ਼ ਹਨੂਮਾਨ ਚਾਲੀਸਾ ਦਾ ਪਾਠ ਕਰੋ, ਖ਼ਾਸ ਤੌਰ \'ਤੇ ਮੰਗਲਵਾਰ ਨੂੰ।',
+                'ਹਰ ਮੰਗਲਵਾਰ ਨੂੰ ਹਨੂਮਾਨ ਮੰਦਰ ਜਾ ਕੇ ਲਾਲ ਫੁੱਲ ਅਤੇ ਸੰਧੂਰ ਚੜ੍ਹਾਓ।',
+                'ਮੰਗਲਵਾਰ ਨੂੰ ਮਸਰ ਦੀ ਦਾਲ, ਗੁੜ ਜਾਂ ਲਾਲ ਕੱਪੜੇ ਦਾ ਦਾਨ ਕਰੋ।',
+                'ਮੰਗਲਵਾਰ ਦਾ ਵਰਤ ਰੱਖੋ; ਉਸ ਦਿਨ ਸਿਰਫ਼ ਫਲ ਅਤੇ ਦੁੱਧ ਲਓ।',
+                'ਮੰਗਲਵਾਰ ਨੂੰ ਘਰ ਵਿੱਚ ਹਨੂਮਾਨ ਜੀ ਦੇ ਸਾਹਮਣੇ ਦੀਵਾ ਜਗਾ ਕੇ \'ਓਮ ਅੰ ਅੰਗਾਰਕਾਯ ਨਮਃ\' ਦਾ 108 ਵਾਰ ਜਪ ਕਰੋ ਅਤੇ ਸੁਖੀ ਵਿਆਹੁਤਾ ਜੀਵਨ ਲਈ ਪ੍ਰਾਰਥਨਾ ਕਰੋ; ਪਰੰਪਰਾ ਵਿੱਚ ਕੁੰਭ ਵਿਆਹ (ਪਿੱਪਲ ਜਾਂ ਕੁੰਭ ਨਾਲ ਪ੍ਰਤੀਕ ਰੂਪ ਵਿਆਹ) ਦਾ ਵੀ ਜ਼ਿਕਰ ਮਿਲਦਾ ਹੈ।',
+                'ਮੂੰਗਾ ਰਤਨ ਕੁੰਡਲੀ ਦੀ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਪਹਿਨੋ; ਇਹ ਹਰ ਕਿਸੇ ਲਈ ਢੁਕਵਾਂ ਨਹੀਂ ਹੁੰਦਾ।',
+            ],
+            'mild' => [
+                'ਮੰਗਲਵਾਰ ਨੂੰ ਹਨੂਮਾਨ ਚਾਲੀਸਾ ਦਾ ਪਾਠ ਕਰੋ।',
+                'ਮੰਗਲਵਾਰ ਨੂੰ ਮਸਰ ਦੀ ਦਾਲ ਜਾਂ ਗੁੜ ਦਾ ਦਾਨ ਕਰੋ।',
+                'ਨਿਯਮ ਨਾਲ ਹਨੂਮਾਨ ਮੰਦਰ ਜਾਓ।',
+                'ਮੰਗਲਵਾਰ ਨੂੰ ਹਨੂਮਾਨ ਜੀ ਦੇ ਸਾਹਮਣੇ ਸਰ੍ਹੋਂ ਦੇ ਤੇਲ ਦਾ ਦੀਵਾ ਜਗਾਓ।',
+            ],
+            'none' => [
+                'ਮੰਗਲ ਨਾਲ ਜੁੜੇ ਖ਼ਾਸ ਉਪਾਵਾਂ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ। ਆਪਣਾ ਨਿਯਮਤ ਅਧਿਆਤਮਕ ਅਭਿਆਸ ਜਾਰੀ ਰੱਖੋ।',
+            ],
+        ],
     ];
 
     private const SOUTH_PROSE = [
@@ -371,10 +408,10 @@ final class MangalDosha
                 'mild' => 'స్వల్ప',
                 'none' => 'లేని',
             ],
-            'fromLagna' => 'లగ్నం నుండి {hs}',
-            'fromMoon' => 'చంద్రుని నుండి {hs}',
+            'fromLagna' => 'లగ్నం నుండి {0}',
+            'fromMoon' => 'చంద్రుని నుండి {0}',
             'diagnosisNone' => 'కుజుడు దోషకారక భావాలలో (1, 4, 7, 8, 12) లేడు, కాబట్టి కుజ దోషం లేదు.',
-            'diagnosis' => 'కుజుడు {sign}లో ఉన్నాడు (భావం: {houses}). ఇది కుజ దోషపు {sev} రూపం.',
+            'diagnosis' => 'కుజుడు {0}లో ఉన్నాడు (భావం: {1}). ఇది కుజ దోషపు {2} రూపం.',
             'marriage' => [
                 'none' => 'వివాహ దృష్టితో కుజ దోషానికి సంబంధించిన ఆటంకం ఏదీ లేదు. పొంతన సాధారణంగానే చూడవచ్చు.',
                 'cancelled' => 'కుజ దోషం ఉన్నప్పటికీ, శాస్త్రీయ నివృత్తి వర్తించడం వల్ల దాని ప్రభావం బాగా తగ్గుతుంది. పొంతనలో సాధారణంగా దీనిని పెద్ద ఆటంకంగా పరిగణించరు.',
@@ -394,10 +431,10 @@ final class MangalDosha
                 'mild' => 'லேசான',
                 'none' => 'இல்லாத',
             ],
-            'fromLagna' => 'லக்னத்திலிருந்து {hs}',
-            'fromMoon' => 'சந்திரனிலிருந்து {hs}',
+            'fromLagna' => 'லக்னத்திலிருந்து {0}',
+            'fromMoon' => 'சந்திரனிலிருந்து {0}',
             'diagnosisNone' => 'செவ்வாய் தோஷம் தரும் வீடுகளில் (1, 4, 7, 8, 12) செவ்வாய் இல்லை, எனவே செவ்வாய் தோஷம் இல்லை.',
-            'diagnosis' => 'செவ்வாய் {sign} ராசியில் இருக்கிறார் (வீடு: {houses}). இது செவ்வாய் தோஷத்தின் {sev} வடிவம்.',
+            'diagnosis' => 'செவ்வாய் {0} ராசியில் இருக்கிறார் (வீடு: {1}). இது செவ்வாய் தோஷத்தின் {2} வடிவம்.',
             'marriage' => [
                 'none' => 'திருமணக் கோணத்தில் செவ்வாய் தோஷம் தொடர்பான தடை எதுவும் இல்லை. பொருத்தம் வழக்கம்போல் பார்க்கலாம்.',
                 'cancelled' => 'செவ்வாய் தோஷம் இருந்தாலும், சாஸ்திர நிவர்த்தி பொருந்துவதால் அதன் தாக்கம் வெகுவாகக் குறைகிறது. பொருத்தம் பார்க்கும்போது பொதுவாக இது பெரிய தடையாகக் கருதப்படுவதில்லை.',
@@ -417,10 +454,10 @@ final class MangalDosha
                 'mild' => 'ಅಲ್ಪ',
                 'none' => 'ಇಲ್ಲದ',
             ],
-            'fromLagna' => 'ಲಗ್ನದಿಂದ {hs}',
-            'fromMoon' => 'ಚಂದ್ರನಿಂದ {hs}',
+            'fromLagna' => 'ಲಗ್ನದಿಂದ {0}',
+            'fromMoon' => 'ಚಂದ್ರನಿಂದ {0}',
             'diagnosisNone' => 'ಮಂಗಳ ದೋಷಕಾರಕ ಭಾವಗಳಲ್ಲಿ (1, 4, 7, 8, 12) ಮಂಗಳ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಮಂಗಳ ದೋಷ ಇಲ್ಲ.',
-            'diagnosis' => 'ಮಂಗಳ {sign} ರಾಶಿಯಲ್ಲಿದ್ದಾನೆ (ಭಾವ: {houses}). ಇದು ಮಂಗಳ ದೋಷದ {sev} ರೂಪ.',
+            'diagnosis' => 'ಮಂಗಳ {0} ರಾಶಿಯಲ್ಲಿದ್ದಾನೆ (ಭಾವ: {1}). ಇದು ಮಂಗಳ ದೋಷದ {2} ರೂಪ.',
             'marriage' => [
                 'none' => 'ವಿವಾಹದ ದೃಷ್ಟಿಯಿಂದ ಮಂಗಳ ದೋಷಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಯಾವುದೇ ಅಡ್ಡಿ ಇಲ್ಲ. ಜಾತಕ ಹೊಂದಾಣಿಕೆಯನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ನೋಡಬಹುದು.',
                 'cancelled' => 'ಮಂಗಳ ದೋಷ ಇದ್ದರೂ, ಶಾಸ್ತ್ರೀಯ ನಿವಾರಣೆ ಅನ್ವಯಿಸುವುದರಿಂದ ಅದರ ಪ್ರಭಾವ ಬಹಳಷ್ಟು ಕಡಿಮೆಯಾಗುತ್ತದೆ. ಹೊಂದಾಣಿಕೆಯಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ಇದನ್ನು ದೊಡ್ಡ ಅಡ್ಡಿಯೆಂದು ಪರಿಗಣಿಸುವುದಿಲ್ಲ.',
@@ -440,10 +477,10 @@ final class MangalDosha
                 'mild' => 'അൽപ',
                 'none' => 'ഇല്ലാത്ത',
             ],
-            'fromLagna' => 'ലഗ്നത്തിൽ നിന്ന് {hs}',
-            'fromMoon' => 'ചന്ദ്രനിൽ നിന്ന് {hs}',
+            'fromLagna' => 'ലഗ്നത്തിൽ നിന്ന് {0}',
+            'fromMoon' => 'ചന്ദ്രനിൽ നിന്ന് {0}',
             'diagnosisNone' => 'ചൊവ്വ ദോഷകാരക ഭാവങ്ങളിൽ (1, 4, 7, 8, 12) ഇല്ല, അതിനാൽ ചൊവ്വാദോഷം ഇല്ല.',
-            'diagnosis' => 'ചൊവ്വ {sign} രാശിയിലാണ് (ഭാവം: {houses}). ഇത് ചൊവ്വാദോഷത്തിന്റെ {sev} രൂപമാണ്.',
+            'diagnosis' => 'ചൊവ്വ {0} രാശിയിലാണ് (ഭാവം: {1}). ഇത് ചൊവ്വാദോഷത്തിന്റെ {2} രൂപമാണ്.',
             'marriage' => [
                 'none' => 'വിവാഹത്തിന്റെ കാര്യത്തിൽ ചൊവ്വാദോഷവുമായി ബന്ധപ്പെട്ട തടസ്സമൊന്നുമില്ല. ജാതകപ്പൊരുത്തം സാധാരണ പോലെ നോക്കാം.',
                 'cancelled' => 'ചൊവ്വാദോഷം ഉണ്ടെങ്കിലും ശാസ്ത്രീയ പരിഹാരം ബാധകമാകുന്നതിനാൽ അതിന്റെ സ്വാധീനം ഏറെ കുറയുന്നു. പൊരുത്തം നോക്കുമ്പോൾ സാധാരണയായി ഇതിനെ വലിയ തടസ്സമായി കണക്കാക്കാറില്ല.',
@@ -463,10 +500,10 @@ final class MangalDosha
                 'mild' => 'અલ્પ',
                 'none' => 'કોઈ નહીં',
             ],
-            'fromLagna' => 'લગ્નથી {hs}',
-            'fromMoon' => 'ચંદ્રથી {hs}',
+            'fromLagna' => 'લગ્નથી {0}',
+            'fromMoon' => 'ચંદ્રથી {0}',
             'diagnosisNone' => 'મંગળ દોષકારક ભાવોમાં (1, 4, 7, 8, 12) નથી, તેથી મંગળ દોષ નથી.',
-            'diagnosis' => 'મંગળ {sign} રાશિમાં સ્થિત છે (ભાવ: {houses}). આ મંગળ દોષનું {sev} સ્વરૂપ છે.',
+            'diagnosis' => 'મંગળ {0} રાશિમાં સ્થિત છે (ભાવ: {1}). આ મંગળ દોષનું {2} સ્વરૂપ છે.',
             'marriage' => [
                 'none' => 'વિવાહની દૃષ્ટિએ મંગળ દોષ સંબંધિત કોઈ અવરોધ નથી. કુંડળી મેળાપ સામાન્ય રીતે કરી શકાય છે.',
                 'cancelled' => 'મંગળ દોષ ઉપસ્થિત હોવા છતાં શાસ્ત્રીય પરિહાર લાગુ પડતો હોવાથી તેનો પ્રભાવ ઘણો ઘટી જાય છે. કુંડળી મેળાપમાં સામાન્ય રીતે તેને મોટો અવરોધ માનવામાં આવતો નથી.',
@@ -486,15 +523,38 @@ final class MangalDosha
                 'mild' => 'অল্প',
                 'none' => 'কোনোটিই নয়',
             ],
-            'fromLagna' => 'লগ্ন থেকে {hs}',
-            'fromMoon' => 'চন্দ্র থেকে {hs}',
+            'fromLagna' => 'লগ্ন থেকে {0}',
+            'fromMoon' => 'চন্দ্র থেকে {0}',
             'diagnosisNone' => 'মঙ্গল দোষকারক ভাবগুলোতে (1, 4, 7, 8, 12) নেই, তাই মাঙ্গলিক দোষ নেই।',
-            'diagnosis' => 'মঙ্গল {sign} রাশিতে আছে (ভাব: {houses})। এটি মাঙ্গলিক দোষের {sev} রূপ।',
+            'diagnosis' => 'মঙ্গল {0} রাশিতে আছে (ভাব: {1})। এটি মাঙ্গলিক দোষের {2} রূপ।',
             'marriage' => [
                 'none' => 'বিবাহের দিক থেকে মাঙ্গলিক দোষ-সংক্রান্ত কোনো বাধা নেই। কুণ্ডলী মিলন স্বাভাবিকভাবে করা যায়।',
                 'cancelled' => 'মাঙ্গলিক দোষ থাকলেও শাস্ত্রীয় পরিহার প্রযোজ্য হওয়ায় এর প্রভাব অনেকটা কমে যায়। কুণ্ডলী মিলনে সাধারণত একে বড় বাধা বলে ধরা হয় না।',
                 'purn' => 'পূর্ণ মাঙ্গলিক দোষ দাম্পত্য সম্পর্কে কিছু টানাপোড়েন আনতে পারে। প্রথা অনুযায়ী জীবনসঙ্গীর কুণ্ডলীতেও মাঙ্গলিক দোষ (বা সমান তীব্রতা) থাকলে প্রভাব ভারসাম্যে আসে। দুটি কুণ্ডলী যত্ন করে যাচাই আর উপযুক্ত মিলন গুরুত্বপূর্ণ।',
                 'mild' => 'অল্প মাঙ্গলিক দোষের প্রভাব সীমিত, তবু কুণ্ডলী মিলনের সময় একে মাথায় রাখা উচিত। জীবনসঙ্গীর কুণ্ডলীও এর সঙ্গে মিলিয়ে দেখে নেবেন।',
+            ],
+        ],
+        'pa' => [
+            'badge' => [
+                'none' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ ਨਹੀਂ',
+                'cancelled' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼ (ਪਰਿਹਾਰ ਸਮੇਤ)',
+                'purn' => 'ਪੂਰਨ ਮਾਂਗਲਿਕ ਦੋਸ਼',
+                'mild' => 'ਹਲਕਾ ਮਾਂਗਲਿਕ ਦੋਸ਼',
+            ],
+            'severity' => [
+                'purn' => 'ਪੂਰਨ',
+                'mild' => 'ਹਲਕਾ',
+                'none' => 'ਕੋਈ ਨਹੀਂ',
+            ],
+            'fromLagna' => 'ਲਗਨ ਤੋਂ {0}',
+            'fromMoon' => 'ਚੰਦਰਮਾ ਤੋਂ {0}',
+            'diagnosisNone' => 'ਮੰਗਲ ਦੋਸ਼ ਵਾਲੇ ਭਾਵਾਂ (1, 4, 7, 8, 12) ਵਿੱਚ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਨਹੀਂ ਹੈ।',
+            'diagnosis' => 'ਮੰਗਲ {0} ਰਾਸ਼ੀ ਵਿੱਚ ਹੈ (ਭਾਵ: {1})। ਇਹ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਦਾ {2} ਰੂਪ ਹੈ।',
+            'marriage' => [
+                'none' => 'ਵਿਆਹ ਦੇ ਪੱਖ ਤੋਂ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਨਾਲ ਜੁੜੀ ਕੋਈ ਰੁਕਾਵਟ ਨਹੀਂ ਹੈ। ਕੁੰਡਲੀ ਮਿਲਾਨ ਆਮ ਵਾਂਗ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।',
+                'cancelled' => 'ਭਾਵੇਂ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਮੌਜੂਦ ਹੈ, ਪਰ ਸ਼ਾਸਤਰੀ ਪਰਿਹਾਰ ਲਾਗੂ ਹੋਣ ਕਾਰਨ ਇਸ ਦਾ ਪ੍ਰਭਾਵ ਘੱਟ ਜਾਂਦਾ ਹੈ। ਕੁੰਡਲੀ ਮਿਲਾਨ ਵਿੱਚ ਆਮ ਤੌਰ \'ਤੇ ਇਸ ਨੂੰ ਵੱਡੀ ਰੁਕਾਵਟ ਨਹੀਂ ਮੰਨਿਆ ਜਾਂਦਾ।',
+                'purn' => 'ਪੂਰਨ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਵਿਆਹੁਤਾ ਸੰਬੰਧਾਂ ਵਿੱਚ ਕੁਝ ਚੁਣੌਤੀਆਂ ਲਿਆ ਸਕਦਾ ਹੈ। ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਜੀਵਨ ਸਾਥੀ ਦੀ ਕੁੰਡਲੀ ਵਿੱਚ ਵੀ ਮਾਂਗਲਿਕ ਦੋਸ਼ (ਜਾਂ ਬਰਾਬਰ ਤੀਬਰਤਾ) ਹੋਵੇ ਤਾਂ ਪ੍ਰਭਾਵ ਸੰਤੁਲਿਤ ਹੋ ਜਾਂਦਾ ਹੈ। ਦੋਹਾਂ ਕੁੰਡਲੀਆਂ ਦੀ ਧਿਆਨ ਨਾਲ ਜਾਂਚ ਅਤੇ ਢੁਕਵਾਂ ਮਿਲਾਨ ਮਹੱਤਵਪੂਰਨ ਹੈ।',
+                'mild' => 'ਹਲਕੇ ਮਾਂਗਲਿਕ ਦੋਸ਼ ਦਾ ਪ੍ਰਭਾਵ ਸੀਮਤ ਹੁੰਦਾ ਹੈ, ਪਰ ਕੁੰਡਲੀ ਮਿਲਾਨ ਵੇਲੇ ਇਸ ਨੂੰ ਧਿਆਨ ਵਿੱਚ ਰੱਖਣਾ ਠੀਕ ਹੈ। ਜੀਵਨ ਸਾਥੀ ਦੀ ਕੁੰਡਲੀ ਵੀ ਇਸ ਨਾਲ ਮਿਲਾ ਕੇ ਜਾਂਚ ਲਓ।',
             ],
         ],
     ];
@@ -545,7 +605,7 @@ final class MangalDosha
     }
 
     /**
-     * The te/ta/kn/ml/gu/bn prose table for a locale, or null.
+     * The te/ta/kn/ml/gu/bn/pa prose table for a locale, or null.
      *
      * @return array{badge: array<string, string>, severity: array<string, string>, fromLagna: string,
      *     fromMoon: string, diagnosisNone: string, diagnosis: string, marriage: array<string, string>}|null
@@ -671,9 +731,9 @@ final class MangalDosha
             }
 
             return strtr($south['diagnosis'], [
-                '{sign}' => $sign,
-                '{houses}' => self::formatHouses($loc, $d['HousesOccupied'] ?? null),
-                '{sev}' => self::severityLabel($loc, $d['Status'] ?? null),
+                '{0}' => $sign,
+                '{1}' => self::formatHouses($loc, $d['HousesOccupied'] ?? null),
+                '{2}' => self::severityLabel($loc, $d['Status'] ?? null),
             ]);
         }
         if (!Js::truthy($d['HasDosha'] ?? null)) {
@@ -721,10 +781,10 @@ final class MangalDosha
         $south = self::south($l);
         if ($south !== null) {
             if ($lagna !== []) {
-                $parts[] = strtr($south['fromLagna'], ['{hs}' => $lagnaHs]);
+                $parts[] = strtr($south['fromLagna'], ['{0}' => $lagnaHs]);
             }
             if ($moon !== []) {
-                $parts[] = strtr($south['fromMoon'], ['{hs}' => $moonHs]);
+                $parts[] = strtr($south['fromMoon'], ['{0}' => $moonHs]);
             }
         } elseif ($l === 'hi') {
             if ($lagna !== []) {
@@ -859,7 +919,7 @@ final class MangalDosha
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $loc = Js::str($data['Locale'] ?? '');
         $b = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $subject = Js::map($data['Subject'] ?? null);
@@ -883,7 +943,12 @@ final class MangalDosha
 </section>';
 
         $houses = self::formatHouses($loc, $data['HousesOccupied'] ?? null);
-        $housesText = $houses !== '' ? $houses : '—';
+        // The API lists only the houses that cause the dosha, so without one there is nothing to show in that row.
+        $housesRow = $houses !== ''
+            ? '<dt>' . $esc($label('mars_houses')) . '</dt>
+    <dd>' . $esc($houses) . '</dd>
+    '
+            : '';
         $diagnostic = '<h2>' . $esc($label('section_diagnostic')) . '</h2>
 <div class="diagnostic">
   <dl>
@@ -891,9 +956,7 @@ final class MangalDosha
     <dd>' . $esc($mars['sign'] ?? null) . ' (' . $esc($mars['dms_within'] ?? null) . ')</dd>
     <dt>' . $esc($label('mars_nakshatra')) . '</dt>
     <dd>' . $esc($mars['nakshatra'] ?? null) . ', ' . $esc($label('pada')) . ' ' . $esc($mars['pada'] ?? null) . '</dd>
-    <dt>' . $esc($label('mars_houses')) . '</dt>
-    <dd>' . $esc($housesText) . '</dd>
-    <dt>' . $esc($label('diagnosis')) . '</dt>
+    ' . $housesRow . '<dt>' . $esc($label('diagnosis')) . '</dt>
     <dd>' . $esc(self::diagnosisText($loc, $data)) . '</dd>
   </dl>
 </div>';

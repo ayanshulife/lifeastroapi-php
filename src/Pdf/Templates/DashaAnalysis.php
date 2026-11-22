@@ -297,6 +297,37 @@ final class DashaAnalysis
             'th_duration' => 'সময়কাল',
             'years' => 'বছর',
         ],
+        'pa' => [
+            'title_dasha' => 'ਦਸ਼ਾ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'subtitle_dasha' => 'ਵਿੰਸ਼ੋਤਰੀ ਦਸ਼ਾ ਦਾ ਡੂੰਘਾ ਵੇਰਵਾ: ਬੀਤੀਆਂ, ਮੌਜੂਦਾ ਅਤੇ ਆਉਣ ਵਾਲੀਆਂ ਦਸ਼ਾਵਾਂ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'section_active' => 'ਇਸ ਸਮੇਂ ਸਰਗਰਮ ਦਸ਼ਾ ਦੇ ਪੱਧਰ',
+            'section_predictions' => 'ਸਰਗਰਮ ਉਪ-ਦਸ਼ਾਵਾਂ ਦਾ ਭਵਿੱਖਫਲ',
+            'section_all_md' => 'ਸਾਰੀਆਂ 9 ਮਹਾਦਸ਼ਾਵਾਂ (120 ਸਾਲਾਂ ਦਾ ਚੱਕਰ)',
+            'section_past' => 'ਪਿਛਲੇ 20 ਸਾਲਾਂ ਦੀ ਸਮੀਖਿਆ',
+            'section_future' => 'ਅਗਲੇ 10 ਸਾਲਾਂ ਦੀ ਝਲਕ',
+            'section_yogini' => 'ਯੋਗਿਨੀ ਦਸ਼ਾ (ਸਹਾਇਕ ਪ੍ਰਣਾਲੀ)',
+            'active_intro' => 'ਇਸ ਸਮੇਂ ਦਸ਼ਾ ਦੇ ਇਹ ਪੰਜ ਪੱਧਰ ਇਕੱਠੇ ਚੱਲ ਰਹੇ ਹਨ। ਬਾਹਰਲੀ ਮਹਾਦਸ਼ਾ ਸਮੁੱਚਾ ਰੰਗ ਤੈਅ ਕਰਦੀ ਹੈ; ਹਰ ਅੰਦਰਲਾ ਪੱਧਰ ਸਮੇਂ ਨੂੰ ਹੋਰ ਬਰੀਕੀ ਨਾਲ ਦੱਸਦਾ ਹੈ।',
+            'active_unavailable' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਸਰਗਰਮ ਦਸ਼ਾ ਦੇ ਪੱਧਰ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।',
+            'past_intro' => 'ਪਿਛਲੇ 20 ਸਾਲਾਂ ਵਿੱਚ ਲੰਘ ਚੁੱਕੀਆਂ ਮਹਾਦਸ਼ਾਵਾਂ, ਪਿੱਛੇ ਮੁੜ ਕੇ ਦੇਖਣ ਲਈ ਲਾਭਦਾਇਕ।',
+            'past_none' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਪਿਛਲੇ 20 ਸਾਲਾਂ ਦੀ ਕੋਈ ਮਹਾਦਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
+            'future_intro' => 'ਅਗਲੇ 10 ਸਾਲਾਂ ਦੀਆਂ ਅੰਤਰਦਸ਼ਾਵਾਂ, ਨੇੜਲੇ ਸਮੇਂ ਦੀ ਯੋਜਨਾ ਲਈ ਮਹਾਦਸ਼ਾ ਨਾਲੋਂ ਵੱਧ ਬਰੀਕ ਨਜ਼ਰ।',
+            'future_none' => 'ਅਗਲੇ 10 ਸਾਲਾਂ ਦੀ ਕੋਈ ਦਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
+            'yogini_intro' => 'ਯੋਗਿਨੀ ਦਸ਼ਾ 8 ਦੌਰਾਂ ਵਾਲੀ ਇੱਕ ਸਹਾਇਕ ਪ੍ਰਣਾਲੀ ਹੈ, ਜਿਸ ਨੂੰ ਵਿੰਸ਼ੋਤਰੀ ਦੇ ਨਾਲ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।',
+            'md_unavailable' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਮਹਾਦਸ਼ਾ ਦਾ ਕ੍ਰਮ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
+            'lvl_maha' => 'ਮਹਾਦਸ਼ਾ',
+            'lvl_antar' => 'ਅੰਤਰਦਸ਼ਾ',
+            'lvl_pratyantar' => 'ਪ੍ਰਤਿਅੰਤਰ ਦਸ਼ਾ',
+            'lvl_sookshma' => 'ਸੂਖਮ ਦਸ਼ਾ',
+            'lvl_prana' => 'ਪ੍ਰਾਣ ਦਸ਼ਾ',
+            'th_lord' => 'ਸੁਆਮੀ',
+            'th_start' => 'ਸ਼ੁਰੂ',
+            'th_end' => 'ਅੰਤ',
+            'th_duration' => 'ਮਿਆਦ',
+            'years' => 'ਸਾਲ',
+        ],
     ];
 
 
@@ -316,7 +347,7 @@ final class DashaAnalysis
 .stack-row.level-3 { background: #fef9c3; border-left-color: #ca8a04; }
 .stack-row.level-4 { background: #fed7aa; border-left-color: #ea580c; }
 .stack-row.level-5 { background: #fecaca; border-left-color: #dc2626; }
-.stack-row .level-label { font-weight: 600; width: 30mm; flex-shrink: 0; }
+.stack-row .level-label { font-weight: 600; width: 40mm; padding-right: 3mm; flex-shrink: 0; }
 .stack-row .lord-name { font-weight: 700; font-size: 12pt; flex: 1; }
 .stack-row .dates { color: var(--brand-secondary); font-size: 10pt; text-align: right; }
 .prediction-block {
@@ -342,7 +373,7 @@ final class DashaAnalysis
 
     /**
      * The period's lord name for the locale: the API's LordLocal when present, else LordHI for
-     * hi/mr, the engine's native name for te/ta/kn/ml/gu/bn.
+     * hi/mr, the engine's native name for te/ta/kn/ml/gu/bn/pa.
      *
      * @param array<string, mixed>|null $period
      */
@@ -365,7 +396,7 @@ final class DashaAnalysis
     /** @return array<string, mixed>|null */
     private static function period(mixed $v): ?array
     {
-        return $v === null ? null : Js::map($v);
+        return Js::truthy($v) ? Js::map($v) : null;
     }
 
     /** @param array<string, mixed>|null $period */
@@ -439,14 +470,14 @@ final class DashaAnalysis
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $loc = $data['Locale'] ?? null;
         $locale = \is_string($loc) && $loc !== '' && isset(self::LABELS[$loc]) ? $loc : 'en';
         $label = Shared::makeLabeler(self::LABELS, $locale);
         $b = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $esc = Shared::esc(...);
         $subject = Js::map($data['Subject'] ?? null);
-        $active = ($data['ActivePath'] ?? null) === null ? null : Js::map($data['ActivePath']);
+        $active = self::period($data['ActivePath'] ?? null);
 
         // --- Cover ---
         $generatedLine = Js::truthy($data['GeneratedAt'] ?? null)

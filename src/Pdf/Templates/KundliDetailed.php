@@ -216,6 +216,28 @@ final class KundliDetailed
             'karana' => 'করণ',
             'sources' => 'সূত্র',
         ],
+        'pa' => [
+            'title_kundli' => 'ਵਿਸਤ੍ਰਿਤ ਕੁੰਡਲੀ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'section_ascendant' => 'ਲਗਨ',
+            'section_planets' => 'ਗ੍ਰਹਿ ਸਥਿਤੀ',
+            'section_panchang' => 'ਜਨਮ ਪੰਚਾਂਗ',
+            'section_interpretation' => 'ਵਿਆਖਿਆ',
+            'ascendant' => 'ਲਗਨ',
+            'planet' => 'ਗ੍ਰਹਿ',
+            'sign' => 'ਰਾਸ਼ੀ',
+            'degree' => 'ਅੰਸ਼',
+            'house' => 'ਭਾਵ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'pada' => 'ਪਦ',
+            'lord' => 'ਸੁਆਮੀ',
+            'tithi' => 'ਤਿਥੀ',
+            'yoga' => 'ਯੋਗ',
+            'karana' => 'ਕਰਣ',
+            'sources' => 'ਸਰੋਤ',
+        ],
     ];
 
     private const MIDTIER_CSS = '
@@ -246,7 +268,7 @@ final class KundliDetailed
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $esc = Shared::esc(...);
         $resolved = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $t = Shared::makeLabeler(self::LABELS, $data['Locale'] ?? null);

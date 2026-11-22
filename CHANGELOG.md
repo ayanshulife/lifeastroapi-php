@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.5.0 (2026-11-22)
+
+- Punjabi (`Lang::Pa`) is now a complete language: readings, horoscopes, reports and the PDF reports.
+  `Lang::Pa->isComplete()` is now true.
+- Numbers in query strings no longer depend on the server's `serialize_precision` setting.
+
+PDF reports (the same templates as the Node.js SDK 0.14.0, with byte-identical HTML):
+
+- Punjabi in Gurmukhi in all ten reports: labels, charts, table of contents and bookmarks.
+- Marathi Brihad kundli: the navamsa and divisional charts show all nine planets (Mars, Jupiter, Saturn, Rahu
+  and Ketu were left out).
+- Brihad bookmarks keep Malayalam script, the PDF keeps its title, and the hidden page markers are no longer in
+  the PDF's text. The table of contents and bookmarks also work when the PDF embeds megabytes of fonts or images.
+- Brihad follows your brand colours, or the report's: headings, banners, table heads, contents, charts, header
+  and footer. The API's default colours keep the saffron design.
+- Brihad prints `watermarkText` on every page, behind the content. In every report a long watermark is sized
+  to stay on the page.
+- In every report a colour too pale to read prints as a darker shade of itself, a word that is not a colour
+  falls back to the default, and the footer takes every colour format the headings take.
+- Company and footer text print as written. A logo URL is never reworded, and `//host/logo.png` is fetched
+  over HTTPS.
+- Print options work on the report templates: `margin` (side by side), `format`, `landscape`,
+  `printBackground: false` and a `footerTemplate` of yours in place of the report's footer line.
+  Without backgrounds no block is painted over, so the watermark stays whole.
+  **Changed behaviour:** `margin`, `landscape` or a `format` other than A4 now also win over `@page` in your own
+  HTML given to `htmlToPdf()` (`preferCssPageSize: true` keeps the CSS size). The options travel to every engine
+  as a `<style>` after the HTML.
+- `kundliBrihadPdf()` takes your `headerTemplate`, `footerTemplate` and margins side by side.
+  **Changed behaviour:** `displayHeaderFooter: false` now turns its header and footer off. The argument is
+  nullable (unset means on for Brihad, off elsewhere); the property still reads as a bool.
+- Brihad pages: Part 1 starts on a page of its own after the contents and keeps its planet table on it, very
+  short sections share a page, a section's last lines no longer get a page of their own, the contents take
+  fewer pages, and the running header and footer print in a sans-serif face.
+- The English and Malayalam Brihad print at full size. A wide friendship table made Chrome shrink the whole
+  report to about 91%, so their text is now larger and those two reports are longer.
+- Cleaner pages in every report: no cut-off letter tops at the foot of a page, no heading alone at the end of a
+  page, long dasha level names keep clear of the planet name, and Gujarati, Bengali and Punjabi text is no
+  longer letter-spaced.
+- North Indian charts lay out 1 to 9 planets by the shape of the cell, inside it and clear of the sign number.
+- Numerology prints the person's name and shows each label above its own value.
+- Varshaphal prints the solar return readably: local time when the report has `SolarReturnLocal`, else UTC.
+- Match making says 36 guna in hi, mr, gu, bn and pa, and the column headings line up with the numbers.
+- Mangal Dosha leaves out the "Mars in House(s)" row when there is no dosha, instead of printing a dash.
+- The English Brihad prints "Temporary friend", "Temporary enemy" and "Graha shanti" instead of the API's
+  codes (`TempFriend`, `TempEnemy`, `graha_shanti`).
+- The Brihad gem note in English, Hindi and Marathi asks the reader to check their chart, as the other seven
+  languages already did, instead of sending them to an astrologer.
+- Where a list is expected, a lone text or number prints as it is (the rajyoga planets and KP significators
+  left it out); another value that is not a list prints nothing (Sade Sati printed `[object Object]` or `true`).
+- A null item inside a list no longer prints an empty row or block: it is left out, or holds an empty place
+  among plain values.
+- Values in two Brihad sections are now HTML-escaped, and the HTML carries no CSS comments.
+- The HTML no longer depends on the server's php.ini limits or locale, and very long texts are cleaned in full.
+- New `Reports::A4_PRINT_OPTIONS`: the A4 page and margins in points, for apps that print the report HTML with
+  the platform's web view.
+- `ChromePdfEngine`: a signal (a queue worker's SIGTERM or SIGALRM) no longer aborts a print, and no browser,
+  profile or log is left behind when the browser cannot start, a signal handler's exception cancels the work,
+  or PHP stops on a fatal error. It is safe in forked processes, reports a connection broken by a timeout
+  instead of misreading it, and says what to install when the browser cannot be started.
+- The clean-up after a fatal error keeps your `max_execution_time` for your own shutdown functions: the limit
+  starts again at your value (at least 10 seconds), and no limit stays no limit.
+- Tests, fixtures and tools are left out of the Composer package.
+
 ## 0.4.0 (2026-11-15)
 
 - New `$client->prashna->kpHorary(number: 23, lat: ..., lon: ..., tz: ..., date: ..., time: ...)`:
@@ -78,4 +141,3 @@ First release of the official PHP SDK.
 - Responses are the decoded JSON as arrays. Every method has native types and a PHPDoc block with
   the endpoint description, credit cost, path and array shapes; the package passes PHPStan at
   level max.
-- Not in this version: branded PDF rendering of `reports.*` (added in 0.2.0).

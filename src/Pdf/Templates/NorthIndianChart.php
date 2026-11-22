@@ -72,6 +72,168 @@ final class NorthIndianChart
         ],
     ];
 
+    /**
+     * The layouts of each cell shape, in order of the most planets (`upTo`) one is used for: the
+     * font size in chart units, and the rows in fill order as [offset toward the middle of the
+     * chart, offset down, capacity]. Offsets are from HOUSE_XY; the sign number keeps its place and
+     * the rows go around it.
+     */
+    private const CELL_LAYOUTS = [
+        'diamond' => [
+            [
+                'upTo' => 3,
+                'size' => 4.6,
+                'rows' => [
+                    [
+                        0,
+                        1.5,
+                        3,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 9,
+                'size' => 3.6,
+                'rows' => [
+                    [
+                        0,
+                        1,
+                        5,
+                    ],
+                    [
+                        0,
+                        6,
+                        4,
+                    ],
+                ],
+            ],
+        ],
+        'top' => [
+            [
+                'upTo' => 2,
+                'size' => 4,
+                'rows' => [
+                    [
+                        0.5,
+                        8.5,
+                        2,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 6,
+                'size' => 3.5,
+                'rows' => [
+                    [
+                        0.5,
+                        8,
+                        2,
+                    ],
+                    [
+                        0.5,
+                        -3,
+                        4,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 9,
+                'size' => 2.8,
+                'rows' => [
+                    [
+                        0.5,
+                        7.5,
+                        3,
+                    ],
+                    [
+                        0.5,
+                        -3.2,
+                        6,
+                    ],
+                ],
+            ],
+        ],
+        'bottom' => [
+            [
+                'upTo' => 3,
+                'size' => 4,
+                'rows' => [
+                    [
+                        0.5,
+                        1.5,
+                        3,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 9,
+                'size' => 3.1,
+                'rows' => [
+                    [
+                        0.5,
+                        -1,
+                        4,
+                    ],
+                    [
+                        0.5,
+                        3.9,
+                        5,
+                    ],
+                ],
+            ],
+        ],
+        'side' => [
+            [
+                'upTo' => 2,
+                'size' => 4,
+                'rows' => [
+                    [
+                        3,
+                        1.5,
+                        2,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 5,
+                'size' => 3.3,
+                'rows' => [
+                    [
+                        2.8,
+                        0.8,
+                        3,
+                    ],
+                    [
+                        0.7,
+                        5.6,
+                        2,
+                    ],
+                ],
+            ],
+            [
+                'upTo' => 9,
+                'size' => 2.8,
+                'rows' => [
+                    [
+                        3.2,
+                        0.2,
+                        4,
+                    ],
+                    [
+                        1.2,
+                        4.4,
+                        3,
+                    ],
+                    [
+                        -1,
+                        8.6,
+                        2,
+                    ],
+                ],
+            ],
+        ],
+    ];
+
     public const PLANET_LABELS_EN = [
         'Sun' => 'Su',
         'Moon' => 'Mo',
@@ -192,6 +354,21 @@ final class NorthIndianChart
         'Pluto' => 'প্লু',
     ];
 
+    private const PLANET_LABELS_PA = [
+        'Sun' => 'ਸੂ',
+        'Moon' => 'ਚੰ',
+        'Mars' => 'ਮੰ',
+        'Mercury' => 'ਬੁ',
+        'Jupiter' => 'ਬ੍ਰ',
+        'Venus' => 'ਸ਼ੁ',
+        'Saturn' => 'ਸ਼',
+        'Rahu' => 'ਰਾ',
+        'Ketu' => 'ਕੇ',
+        'Uranus' => 'ਯੂ',
+        'Neptune' => 'ਨੇ',
+        'Pluto' => 'ਪ੍ਲੂ',
+    ];
+
     public const PLANET_COLORS = [
         'Sun' => '#e05e18',
         'Moon' => '#3a7bd5',
@@ -261,7 +438,7 @@ final class NorthIndianChart
                 . '" font-weight="600" text-anchor="middle" dominant-baseline="middle">' . $sign . '</text>';
         }
 
-        // Planets per house (stacked, wrapping 3 per line).
+        // Planets per house, laid out for the shape of the cell and how many share it.
         $planetsSvg = '';
         foreach ($byHouse as $group) {
             $h = Js::str($group['house']);
@@ -271,23 +448,25 @@ final class NorthIndianChart
             }
             [$cx, $cy] = $pos;
             $arr = $group['planets'];
-            $labels = array_map(static fn (array $p): string => $p['label'], $arr);
-            $perRow = 3;
-            $rows = array_chunk($labels, $perRow);
-            $lineH = 4.6;
-            // Planets sit below the sign number; in the top-edge corner cells they start lower.
-            $topEdge = $cy < 12;
-            $anchor = $topEdge ? $cy + 9 : $cy + 1.5;
-            $startY = $anchor - ((\count($rows) - 1) * $lineH) / 2;
-            foreach ($rows as $ri => $row) {
-                $y = $startY + $ri * $lineH;
-                $cells = [];
-                foreach ($row as $ci => $lbl) {
-                    $col = $arr[$ri * $perRow + $ci]['color'] ?? '#1a2a6c';
-                    $cells[] = '<tspan fill="' . $col . '">' . Shared::esc($lbl) . '</tspan>';
+            $inward = $cx > 50 ? -1 : 1;
+            $layout = self::cellLayout($group['house'], \count($arr));
+            $lastRow = \count($layout['rows']) - 1;
+            $next = 0;
+            foreach ($layout['rows'] as $ri => [$dx, $dy, $capacity]) {
+                // More bodies than the layout holds (outer planets) share its last row.
+                $end = $ri === $lastRow ? \count($arr) : min(\count($arr), $next + $capacity);
+                $row = \array_slice($arr, $next, $end - $next);
+                $next = $end;
+                if ($row === []) {
+                    continue;
                 }
-                $planetsSvg .= '<text x="' . $cx . '" y="' . Js::str($y)
-                    . '" font-size="4.6" font-weight="bold" text-anchor="middle" dominant-baseline="middle">'
+                $cells = [];
+                foreach ($row as $p) {
+                    $cells[] = '<tspan fill="' . ($p['color'] ?? '#1a2a6c') . '">' . Shared::esc($p['label']) . '</tspan>';
+                }
+                $planetsSvg .= '<text x="' . Js::str(self::svgNumber($cx + $inward * $dx)) . '" y="'
+                    . Js::str(self::svgNumber($cy + $dy)) . '" font-size="' . Js::str($layout['size'])
+                    . '" font-weight="bold" text-anchor="middle" dominant-baseline="middle">'
                     . implode('<tspan> </tspan>', $cells) . '</text>';
             }
         }
@@ -309,6 +488,47 @@ final class NorthIndianChart
     }
 
     /**
+     * The first layout of the cell's shape that takes `$count` planets, else the shape's last one.
+     *
+     * @return array{upTo: int, size: int|float, rows: list<array{int|float, int|float, int}>}
+     */
+    private static function cellLayout(mixed $house, int $count): array
+    {
+        $layouts = self::CELL_LAYOUTS[self::cellShape($house)];
+        foreach ($layouts as $layout) {
+            if ($count <= $layout['upTo']) {
+                return $layout;
+            }
+        }
+
+        return $layouts[\count($layouts) - 1];
+    }
+
+    /**
+     * JS compares with `===`, so only a number is one of these houses: a house sent as "4" is a
+     * side cell, as in Node.
+     *
+     * @return 'diamond'|'top'|'bottom'|'side'
+     */
+    private static function cellShape(mixed $house): string
+    {
+        $n = Js::numOrNull($house);
+
+        return match ($n === null ? null : (float) $n) {
+            1.0, 4.0, 7.0, 10.0 => 'diamond',
+            2.0, 12.0 => 'top',
+            6.0, 8.0 => 'bottom',
+            default => 'side',
+        };
+    }
+
+    /** JS `Math.round(value * 10) / 10` (PHP's round() would send -0.5 to -1). */
+    private static function svgNumber(int|float $value): float
+    {
+        return Js::round($value * 10) / 10;
+    }
+
+    /**
      * The chart-cell label table for a locale (English abbreviations by default).
      *
      * @return array<string, string>
@@ -323,6 +543,7 @@ final class NorthIndianChart
             'ml' => self::PLANET_LABELS_ML,
             'gu' => self::PLANET_LABELS_GU,
             'bn' => self::PLANET_LABELS_BN,
+            'pa' => self::PLANET_LABELS_PA,
             default => self::PLANET_LABELS_EN,
         };
     }

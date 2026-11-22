@@ -10,6 +10,7 @@ use LifeAstroApi\Pdf\Engine\PdfException;
 use LifeAstroApi\Pdf\Engine\PdfMargin;
 use LifeAstroApi\Pdf\Engine\PdfOptions;
 use LifeAstroApi\Pdf\Engine\PdfOutline;
+use LifeAstroApi\Pdf\Engine\PrintCss;
 use LifeAstroApi\Pdf\Templates\BrihadSections;
 
 /**
@@ -17,7 +18,9 @@ use LifeAstroApi\Pdf\Templates\BrihadSections;
  * nothing is sent to LifeAstroAPI for this.
  *
  * - `render*Html($data, $branding)`: a complete, self-contained HTML document. Pure PHP, no
- *   browser needed. A port of the Node.js SDK's `lifeastroapi/pdf-html` with byte-identical output.
+ *   browser, process, file or network. A port of the Node.js SDK's `lifeastroapi/pdf-html` with
+ *   byte-identical output. An app can print it with the platform's web view, see
+ *   {@see self::A4_PRINT_OPTIONS}.
  * - `*Pdf($data, $branding, $options, $engine)`: PDF bytes, printed by a {@see PdfEngine}: a
  *   headless Chrome on your server ({@see ChromePdfEngine}, the default) or a Gotenberg service.
  *
@@ -44,6 +47,17 @@ final class Reports
         'renderVarshaphalHtml',
         'renderHoroscopeHtml',
         'renderMangalDoshaHtml',
+    ];
+
+    /**
+     * A4 page size and the reports' page margins in PDF points (1/72 inch), the same values as the
+     * Node.js SDK's `A4_PRINT_OPTIONS`. Chromium follows the templates' CSS `@page` rule; hand these
+     * to a print engine that ignores `@page` (iOS, some web views) together with the HTML.
+     */
+    public const A4_PRINT_OPTIONS = [
+        'width' => 595,
+        'height' => 842,
+        'margins' => ['top' => 51, 'right' => 43, 'bottom' => 62, 'left' => 43],
     ];
 
     private function __construct()
@@ -182,7 +196,7 @@ final class Reports
      */
     public static function htmlToPdf(string $html, ?PdfOptions $options = null, ?PdfEngine $engine = null): string
     {
-        return self::withEngine($engine, static fn (PdfEngine $e): string => $e->htmlToPdf($html, $options));
+        return self::withEngine($engine, static fn (PdfEngine $e): string => self::printHtml($e, $html, $options));
     }
 
     /**
@@ -350,7 +364,12 @@ final class Reports
     /**
      * The Brihad kundli as PDF bytes, with a running header and footer in the page margin, a table
      * of contents with the exact page of every section (read from a first print) and PDF bookmarks.
-     * It prints twice and is long (well over 100 pages): run it in a background job.
+     * It prints twice and is long (about 270 to 350 pages): run it in a background job, and allow
+     * a busy server more time with `new PdfOptions(timeout: 120)`.
+     *
+     * What `$options` sets wins: `displayHeaderFooter: false` turns header and footer off, your
+     * templates replace Brihad's, and your margins are merged side by side over 26mm top, 16mm
+     * bottom and 0 left and right.
      *
      * @param array<mixed> $data The report JSON from `$client->reports->kundliBrihad(...)`.
      * @param Branding|array<string, mixed>|null $branding Overrides for the report's own branding.
@@ -365,11 +384,13 @@ final class Reports
         ?PdfEngine $engine = null,
     ): string {
         $branding = Branding::of($branding);
-        $raw = self::rawBranding($data['Branding'] ?? null, $branding);
+        // Header and footer resolve branding like the pages do: the caller's fields, unless blank, over
+        // the report's.
+        $report = $data['Branding'] ?? null;
         $m = BrihadSections::BRIHAD_PDF_MARGIN;
-        $pdfOptions = ($options ?? new PdfOptions())->withHeaderFooter(
-            BrihadSections::brihadHeaderTemplate($raw),
-            BrihadSections::brihadFooterTemplate($raw),
+        $pdfOptions = ($options ?? new PdfOptions())->forBrihad(
+            BrihadSections::brihadHeaderTemplate($report, $branding),
+            BrihadSections::brihadFooterTemplate($report, $branding),
             new PdfMargin($m['top'], $m['bottom'], $m['left'], $m['right']),
         );
         $baseHtml = self::renderKundliBrihadHtml($data, $branding);
@@ -378,9 +399,10 @@ final class Reports
         $print = static function (PdfEngine $e) use ($data, $tagged, $baseHtml, $pdfOptions): string {
             $titles = $tagged['titles'];
             if ($titles === []) {
-                return $e->htmlToPdf($baseHtml, $pdfOptions);
+                return self::printHtml($e, $baseHtml, $pdfOptions);
             }
-            $locale = \is_string($data['Locale'] ?? null) ? $data['Locale'] : 'en';
+            $locale = Shared::safeLocale($data['Locale'] ?? null);
+            $locale = \is_string($locale) ? $locale : 'en';
             $heading = Locales::TOC_HEADING[$locale] ?? Locales::TOC_HEADING['en'];
 
             // Pass 1: a placeholder TOC with the right number of rows, and every section marker made
@@ -389,7 +411,8 @@ final class Reports
             foreach ($titles as $i => $title) {
                 $placeholder[] = ['title' => $title, 'page' => $i + 1];
             }
-            $pass1 = $e->htmlToPdf(
+            $pass1 = self::printHtml(
+                $e,
                 self::linkMarkers(self::insertTocAfterCover(
                     $tagged['html'],
                     BrihadSections::buildBrihadToc($placeholder, $heading),
@@ -411,12 +434,17 @@ final class Reports
             }
             // No page numbers found: print without a TOC rather than with wrong ones.
             if ($entries === []) {
-                return $e->htmlToPdf($baseHtml, $pdfOptions);
+                return self::printHtml($e, $baseHtml, $pdfOptions);
             }
 
-            // Pass 2: the TOC with the real page numbers, then PDF bookmarks.
-            $pdf = $e->htmlToPdf(
-                self::insertTocAfterCover($tagged['html'], BrihadSections::buildBrihadToc($entries, $heading)),
+            // Pass 2: the TOC with the real page numbers, then PDF bookmarks. The markers did their job
+            // in pass 1: a no-break space keeps the same line box without the token.
+            $pdf = self::printHtml(
+                $e,
+                self::insertTocAfterCover(
+                    self::blankMarkers($tagged['html']),
+                    BrihadSections::buildBrihadToc($entries, $heading),
+                ),
                 $pdfOptions,
             );
             $outline = [];
@@ -438,12 +466,20 @@ final class Reports
 
     private static function linkMarkers(string $html): string
     {
-        return (string) preg_replace(
+        $linked = preg_replace(
             '/<span style="color:#fff;font-size:1px;">⟦T([0-9]+)⟧<\/span>/u',
             '<span style="color:#fff;font-size:1px;"><a href="' . self::MARKER_URL
                 . '$1" style="color:#fff;text-decoration:none;">⟦T$1⟧</a></span>',
             $html,
         );
+
+        // Without links the report prints with no table of contents, but it prints.
+        return $linked ?? $html;
+    }
+
+    private static function blankMarkers(string $html): string
+    {
+        return preg_replace(BrihadSections::TOC_MARKER_RE, '&nbsp;', $html) ?? $html;
     }
 
     private static function insertTocAfterCover(string $html, string $toc): string
@@ -458,30 +494,13 @@ final class Reports
     }
 
     /**
-     * The report's PascalCase branding with the caller's fields applied, for the Brihad running
-     * header and footer.
+     * The one way to an engine, so the options' print CSS reaches every engine, a custom one too.
      *
-     * @return array<string, mixed>
+     * @throws PdfException
      */
-    private static function rawBranding(mixed $raw, ?Branding $override): array
+    private static function printHtml(PdfEngine $engine, string $html, ?PdfOptions $options): string
     {
-        $out = Js::map($raw);
-        foreach (
-            [
-                'CompanyName' => $override?->companyName,
-                'LogoURL' => $override?->logoUrl,
-                'PrimaryColor' => $override?->primaryColor,
-                'SecondaryColor' => $override?->secondaryColor,
-                'FooterText' => $override?->footerText,
-                'WatermarkText' => $override?->watermarkText,
-            ] as $key => $value
-        ) {
-            if ($value !== null && trim($value) !== '') {
-                $out[$key] = $value;
-            }
-        }
-
-        return $out;
+        return $engine->htmlToPdf($options === null ? $html : PrintCss::apply($html, $options), $options);
     }
 
     /**

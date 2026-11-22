@@ -12,13 +12,19 @@ namespace LifeAstroApi\Pdf;
  */
 final class Shared
 {
-    private const DEFAULT_PRIMARY = '#1a1a1a';
-    private const DEFAULT_SECONDARY = '#666666';
+    /** How deep withoutNullItems() looks, as in Node. */
+    private const MAX_DEPTH = 32;
+
+    public const DEFAULT_PRIMARY = '#1a1a1a';
+    public const DEFAULT_SECONDARY = '#666666';
     private const DEFAULT_FOOTER = 'Generated using LifeAstroAPI';
 
     /** A CSS colour value goes unescaped into a `:root` rule, so only this grammar is allowed. */
     private const SAFE_COLOR = '/^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|[a-zA-Z]+'
-        . '|(?:rgb|rgba|hsl|hsla)\([0-9.,%\/\s]+\))$/uD';
+        . '|(?:rgb|rgba|hsl|hsla)\([0-9.,%\/' . Js::SPACE . ']+\))$/uD';
+
+    /** pcre.backtrack_limit for the second try of a replace on a very long text. */
+    private const RETRY_BACKTRACK_LIMIT = '1000000000';
 
     private const ESC = ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#39;'];
 
@@ -45,9 +51,13 @@ h2 {
   border-bottom: 2px solid var(--brand-primary);
   padding-bottom: 2mm;
   font-size: 16pt;
-  margin-top: 8mm;
+  margin-top: 6mm;
+  padding-top: 2mm;
 }
-h3 { font-size: 12pt; margin: 6mm 0 2mm; }
+h3 { font-size: 12pt; margin: 4mm 0 2mm; padding-top: 2mm; }
+/* The padding keeps tall Indic glyph tops inside the heading's own box: at a page break they used to print
+   at the foot of the page before. A heading also never ends a page. */
+h2, h3 { page-break-after: avoid; }
 p { margin: 2mm 0; }
 table { width: 100%; border-collapse: collapse; margin: 4mm 0; }
 th, td { text-align: left; padding: 2mm 3mm; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
@@ -83,9 +93,16 @@ footer {
    :where() keeps the specificity of a plain \"body\" rule, so a report's own
    body line-height (Brihad sets 1.8) still wins. */
 :where(html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml)) body { line-height: 1.6; }
-:where(html:lang(hi), html:lang(mr), html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml)) * "
-        . "{ letter-spacing: normal !important; }
+:where(html:lang(hi), html:lang(mr), html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml), "
+        . "html:lang(gu), html:lang(bn), html:lang(pa)) * { letter-spacing: normal !important; }
 ";
+
+    /** The names every JavaScript object has (`Object.prototype`): as a locale, none of them is a language. */
+    private const OBJECT_PROTOTYPE_NAMES = [
+        'constructor', '__defineGetter__', '__defineSetter__', 'hasOwnProperty', '__lookupGetter__',
+        '__lookupSetter__', 'isPrototypeOf', 'propertyIsEnumerable', 'toString', 'valueOf', '__proto__',
+        'toLocaleString',
+    ];
 
     private function __construct()
     {
@@ -137,14 +154,19 @@ footer {
         return preg_match(self::SAFE_COLOR, $v) === 1 ? $v : $fallback;
     }
 
-    /** Only http(s), `data:image/...`, relative and protocol-relative logo URLs are kept. */
+    /** Only http(s), `data:image/...` and relative logo URLs are kept; a protocol-relative one becomes https. */
     private static function safeUrl(string $value): string
     {
         $v = Js::trim($value);
         if ($v === '') {
             return '';
         }
-        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $v, $m) !== 1) {
+        // The PDF is printed from about:blank, where "//cdn/logo.png" has no scheme to borrow.
+        if (str_starts_with($v, '//')) {
+            return 'https:' . $v;
+        }
+        // Spelt out instead of `/i`, which follows the process's setlocale() for a byte pattern.
+        if (preg_match('/^([A-Za-z][A-Za-z0-9+.-]*):/', $v, $m) !== 1) {
             return $v;
         }
         $scheme = strtolower($m[1]);
@@ -152,7 +174,7 @@ footer {
             return $v;
         }
 
-        return preg_match('/^data:image\//i', $v) === 1 ? $v : '';
+        return preg_match('/^data:image\//iu', $v) === 1 ? $v : '';
     }
 
     /** Escape a value for a CSS string literal (`content: "..."`). */
@@ -181,7 +203,9 @@ footer {
             return $text;
         }
         $s = self::replace('/\s*(?:⟶|⇒|→|->|=>)\s*/u', ', ', $text);
-        $s = self::replace('/(\S)\s*[—–]\s*(\S)/u', '$1, $2', $s);
+        // JS `(\S)\s*[—–]\s*(\S)`. There `\S` is one UTF-16 unit, so of an emoji after a dash only the
+        // first half is used up and the next match may start on it: here it is not used up at all.
+        $s = self::replace('/(\S)\s*[—–]\s*(?:(?=[\x{10000}-\x{10FFFF}])|(\S))/u', '$1, $2', $s);
         $s = self::replace('/(\S)\s*[—–]\s*$/uD', '$1', $s);
         $s = self::replace('/^\s*[—–]\s*(\S)/u', '$1', $s);
 
@@ -201,18 +225,26 @@ footer {
      */
     public static function cleanNarrative(string $text, string $locale = 'en'): string
     {
-        $s = self::replace(
-            '/(?:वैदिक\s*ज्योतिष|यह\s*कुंडली|यह\s*स्थिति|शास्त्र)[^।]*?तीन\s*स्तर(?:ों|ां)[\s\S]*?'
-            . '(?:शास्त्र\s*है।|शास्त्र\s*आहे\.?|दिशा\s*देने[^।]*।)/u',
-            '',
-            $text,
-        );
-        $s = self::replace('/[^।]*इन\s*तीन\s*स्तर(?:ों|ां)[\s\S]*?देख[^।]*।/u', '', $s);
-        $s = self::replace(
-            '/(In Vedic astrology[^.]*three levels[\s\S]*?(?:guidance\.|direction to life\.))/u',
-            '',
-            $s,
-        );
+        $s = $text;
+        // As in Node, each pattern runs only on a text that has its pivot words.
+        if (preg_match(Js::pattern('/तीन\s*स्तर/u'), $s) === 1) {
+            $s = self::replace(
+                '/(?:वैदिक\s*ज्योतिष|यह\s*कुंडली|यह\s*स्थिति|शास्त्र)[^।]*?तीन\s*स्तर(?:ों|ां)[\s\S]*?'
+                . '(?:शास्त्र\s*है।|शास्त्र\s*आहे\.?|दिशा\s*देने[^।]*।)/u',
+                '',
+                $s,
+            );
+            // JS `[^।]*इन...`, tried only where a sentence starts (or the search resumes): the same
+            // matches, without the quadratic scan that hits pcre.backtrack_limit on a long text.
+            $s = self::replace('/(?:\G|(?<=।))[^।]*इन\s*तीन\s*स्तर(?:ों|ां)[\s\S]*?देख[^।]*।/u', '', $s);
+        }
+        if (str_contains($s, 'three levels')) {
+            $s = self::replace(
+                '/(In Vedic astrology[^.]*three levels[\s\S]*?(?:guidance\.|direction to life\.))/u',
+                '',
+                $s,
+            );
+        }
 
         if ($locale === 'hi') {
             foreach (
@@ -235,7 +267,7 @@ footer {
                 ['तुमच्या', 'तुम्हाला', 'तुमचे', 'तुमचा', 'तुम्ही'],
                 $s,
             );
-        } elseif (\in_array($locale, ['te', 'ta', 'kn', 'ml', 'gu', 'bn'], true)) {
+        } elseif (\in_array($locale, Locales::SOUTH_LOCALES, true)) {
             // Deliberately no rewrite: these locales carry the person in the verb ending, and the
             // corpus already writes them in the second person.
         } else {
@@ -261,14 +293,30 @@ footer {
     }
 
     /**
-     * preg_replace that keeps the input when PCRE gives up (backtrack or JIT limits on a very
-     * large text) instead of returning null and losing the text.
+     * JS `s.replace(re, to)` for a pattern written with JS `\s` / `\S`. When PCRE gives up on a very
+     * long text (pcre.backtrack_limit, the JIT stack), it runs again without JIT and with a higher
+     * limit for that one call, so the result does not depend on the server's PCRE settings. A text
+     * that is not valid UTF-8 is returned as it is, never lost.
      */
     private static function replace(string $pattern, string $replacement, string $subject, int $limit = -1): string
     {
-        $out = preg_replace($pattern, $replacement, $subject, $limit);
-
-        return $out ?? $subject;
+        $re = Js::pattern($pattern);
+        $out = preg_replace($re, $replacement, $subject, $limit);
+        if ($out !== null) {
+            return $out;
+        }
+        if (preg_last_error() === PREG_BAD_UTF8_ERROR) {
+            return $subject;
+        }
+        $setting = 'pcre.backtrack_limit';
+        $before = \function_exists('ini_set') ? @ini_set($setting, self::RETRY_BACKTRACK_LIMIT) : false;
+        try {
+            return preg_replace('/(*NO_JIT)' . substr($re, 1), $replacement, $subject, $limit) ?? $subject;
+        } finally {
+            if ($before !== false) {
+                ini_set($setting, $before);
+            }
+        }
     }
 
     /** HTML-escape a value (after humanizing). null -> ''. */
@@ -301,12 +349,91 @@ footer {
         return implode($sep, array_map(static fn (mixed $i): string => self::esc($i), Js::list($items)));
     }
 
+    /**
+     * The report without a null inside any list, as Node renders it. A null among plain values
+     * becomes '' (it prints the same and the places of the others hold); any other null item is
+     * dropped. The caller's array is never edited, also where it holds references.
+     *
+     * @param array<string, mixed> $report
+     *
+     * @return array<string, mixed>
+     */
+    public static function withoutNullItems(array $report): array
+    {
+        $out = [];
+        foreach ($report as $key => $value) {
+            $out[$key] = self::withoutNulls($value, 1);
+        }
+
+        return $out;
+    }
+
+    private static function withoutNulls(mixed $value, int $depth): mixed
+    {
+        if (!\is_array($value) || $depth > self::MAX_DEPTH) {
+            return $value;
+        }
+        $items = $value;
+        if (array_is_list($value) && \in_array(null, $value, true)) {
+            $present = array_values(array_filter($value, static fn (mixed $x): bool => $x !== null));
+            $plain = $present !== [];
+            foreach ($present as $x) {
+                $plain = $plain && \is_scalar($x);
+            }
+            $items = $plain ? array_map(static fn (mixed $x): mixed => $x ?? '', $value) : $present;
+        }
+        $copy = null;
+        foreach ($items as $key => $item) {
+            $next = self::withoutNulls($item, $depth + 1);
+            if ($next !== $item) {
+                // A fresh array: writing into a copy would write through the caller's references.
+                $copy ??= array_map(static fn (mixed $x): mixed => $x, $items);
+                $copy[$key] = $next;
+            }
+        }
+
+        return $copy ?? $items;
+    }
+
+    /**
+     * A list joined for print; a lone string or number as it is, so a malformed report cannot stop
+     * the PDF. The caller escapes. (Node's `listOf` is {@see Js::list()}.)
+     */
+    public static function listText(mixed $value): string
+    {
+        if (Js::isList($value)) {
+            return implode(', ', array_map(
+                static fn (mixed $e): string => $e === null ? '' : Js::str($e),
+                Js::list($value),
+            ));
+        }
+
+        return \is_string($value) || Js::isNum($value) ? Js::str($value) : '';
+    }
+
     /** A value, or a dash when it is empty. */
     public static function orDash(mixed $value): string
     {
         $s = self::esc($value);
 
         return $s === '' ? '—' : $s;
+    }
+
+    /**
+     * Watermark size in points: up to 80, smaller for a long word or a long line, so it is not cut
+     * at the page edge. Counted in code points.
+     */
+    private static function watermarkSize(string $text): int
+    {
+        $t = Js::trim($text);
+        $words = preg_split(Js::pattern('/\s+/u'), $t);
+        $longestWord = 1;
+        foreach ($words === false ? [$t] : $words as $word) {
+            $longestWord = max($longestWord, mb_strlen($word, 'UTF-8'));
+        }
+        $total = max(1, mb_strlen($t, 'UTF-8'));
+
+        return max(10, min(80, intdiv(620, $longestWord), (int) floor(sqrt(80000 / $total))));
     }
 
     /** @param array{watermarkText: string} $b */
@@ -319,9 +446,10 @@ footer {
         return '
 body::before {
   content: "' . self::cssString($b['watermarkText']) . '";
-  position: fixed; top: 50%; left: 50%;
-  transform: translate(-50%, -50%) rotate(-30deg);
-  font-size: 80pt; color: rgba(0,0,0,0.06); font-weight: 700;
+  position: fixed; top: 50%; left: 5%; right: 5%;
+  transform: translateY(-50%) rotate(-30deg);
+  text-align: center; line-height: 1.2; overflow-wrap: anywhere;
+  font-size: ' . self::watermarkSize($b['watermarkText']) . 'pt; color: rgba(0,0,0,0.06); font-weight: 700;
   pointer-events: none; z-index: 0;
 }';
     }
@@ -339,18 +467,21 @@ body::before {
     content: "' . self::cssString($b['footerText']) . '";
     font-family: ' . Locales::INDIC_FONT_STACK . ';
     font-size: 8pt;
-    color: ' . self::cssColor($b['secondaryColor']) . ';
+    color: ' . Colors::printableColor($b['secondaryColor'], self::DEFAULT_SECONDARY) . ';
   }
 }';
     }
 
-    private static function cssColor(string $value): string
+    /** HTML-escape a value that must stay as written: a URL, the caller's branding text (no humanizing). */
+    public static function escAttr(string $value): string
     {
-        $v = Js::trim($value);
+        return strtr($value, self::ESC);
+    }
 
-        return preg_match('/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([0-9.,%\s]+\)|hsla?\([0-9.,%\sdeg]+\))$/uD', $v) === 1
-            ? $v
-            : '#666666';
+    /** CSS without its comments: those are notes for maintainers, not for the customer's HTML. */
+    private static function stripCssComments(string $css): string
+    {
+        return self::replace('/\/\*[\s\S]*?\*\//', '', $css);
     }
 
     /**
@@ -362,10 +493,10 @@ body::before {
     {
         $html = '';
         if ($b['logoUrl'] !== '') {
-            $html .= '<img src="' . self::esc($b['logoUrl']) . '" alt="" class="logo">';
+            $html .= '<img src="' . self::escAttr($b['logoUrl']) . '" alt="" class="logo">';
         }
         if ($b['companyName'] !== '') {
-            $html .= '<div class="company">' . self::esc($b['companyName']) . '</div>';
+            $html .= '<div class="company">' . self::escAttr($b['companyName']) . '</div>';
         }
 
         return $html;
@@ -378,7 +509,7 @@ body::before {
      */
     public static function footerHtml(array $b): string
     {
-        return $b['footerText'] !== '' ? '<footer>' . self::esc($b['footerText']) . '</footer>' : '';
+        return $b['footerText'] !== '' ? '<footer>' . self::escAttr($b['footerText']) . '</footer>' : '';
     }
 
     /**
@@ -396,6 +527,8 @@ body::before {
         bool $pageFooter = true,
     ): string {
         $langAttr = self::esc($lang ?? 'en');
+        $primary = Colors::printableColor($branding['primaryColor'], self::DEFAULT_PRIMARY);
+        $secondary = Colors::printableColor($branding['secondaryColor'], self::DEFAULT_SECONDARY);
 
         return '<!doctype html>
 <html lang="' . ($langAttr !== '' ? $langAttr : 'en') . '">
@@ -403,12 +536,11 @@ body::before {
 <meta charset="utf-8">
 <title>' . self::esc($title) . '</title>
 <style>
-:root { --brand-primary: ' . self::esc($branding['primaryColor']) . '; --brand-secondary: '
-            . self::esc($branding['secondaryColor']) . '; }
-' . self::BASE_CSS . '
+:root { --brand-primary: ' . $primary . '; --brand-secondary: ' . $secondary . '; }
+' . self::stripCssComments(self::BASE_CSS) . '
 ' . self::watermarkCss($branding) . '
 ' . ($pageFooter ? self::footerCss($branding) : '') . '
-' . $extraCss . '
+' . self::stripCssComments($extraCss) . '
 </style>
 </head>
 <body>
@@ -443,6 +575,31 @@ body::before {
         }
 
         return implode("\n", $out);
+    }
+
+    /**
+     * Node's `safeLocale`: a report's locale, unless it is a name such as "toString", which renders
+     * English (with lang="en").
+     */
+    public static function safeLocale(mixed $value): mixed
+    {
+        return \is_string($value) && \in_array($value, self::OBJECT_PROTOTYPE_NAMES, true) ? 'en' : $value;
+    }
+
+    /**
+     * The report with {@see self::safeLocale()} applied, as each Node renderer does on entry.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    public static function withSafeLocale(array $data, string $key = 'Locale'): array
+    {
+        if (isset($data[$key])) {
+            $data[$key] = self::safeLocale($data[$key]);
+        }
+
+        return $data;
     }
 
     /**

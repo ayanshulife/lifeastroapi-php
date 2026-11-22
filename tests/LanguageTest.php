@@ -76,8 +76,9 @@ final class LanguageTest extends TestCase
             ['en', 'hi', 'mr', 'gu', 'bn', 'te', 'ta', 'kn', 'ml', 'pa'],
             array_map(static fn (Lang $l): string => $l->value, Lang::cases()),
         );
-        self::assertTrue(Lang::Bn->isComplete());
-        self::assertFalse(Lang::Pa->isComplete());
+        foreach (Lang::cases() as $lang) {
+            self::assertTrue($lang->isComplete(), $lang->value);
+        }
     }
 
     public function testSendsNoLanguageWhenLangIsOmitted(): void

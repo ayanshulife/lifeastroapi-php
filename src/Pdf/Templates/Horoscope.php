@@ -227,6 +227,29 @@ final class Horoscope
             'lucky_time' => 'সময়',
             'sources' => 'সূত্র',
         ],
+        'pa' => [
+            'title_daily' => 'ਰੋਜ਼ਾਨਾ ਰਾਸ਼ੀਫਲ',
+            'title_weekly' => 'ਹਫ਼ਤਾਵਾਰੀ ਰਾਸ਼ੀਫਲ',
+            'title_monthly' => 'ਮਾਸਿਕ ਰਾਸ਼ੀਫਲ',
+            'period' => 'ਮਿਆਦ',
+            'section_transits' => 'ਗੋਚਰ ਦਾ ਪ੍ਰਭਾਵ',
+            'section_panchang' => 'ਅੱਜ ਦਾ ਪੰਚਾਂਗ',
+            'section_lucky' => 'ਸ਼ੁਭ ਤੱਤ',
+            'tithi' => 'ਤਿਥੀ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'yoga' => 'ਯੋਗ',
+            'karana' => 'ਕਰਣ',
+            'vaar' => 'ਵਾਰ',
+            'rahu_kaal' => 'ਰਾਹੂ ਕਾਲ',
+            'auspicious_window' => 'ਸ਼ੁਭ ਸਮਾਂ',
+            'sunrise' => 'ਸੂਰਜ ਚੜ੍ਹਨਾ',
+            'sunset' => 'ਸੂਰਜ ਡੁੱਬਣਾ',
+            'lucky_color' => 'ਰੰਗ',
+            'lucky_number' => 'ਅੰਕ',
+            'lucky_direction' => 'ਦਿਸ਼ਾ',
+            'lucky_time' => 'ਸਮਾਂ',
+            'sources' => 'ਸਰੋਤ',
+        ],
     ];
 
 
@@ -237,7 +260,7 @@ final class Horoscope
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data), 'language'));
         // The Entry has no embedded branding: only the caller can brand it.
         $b = Shared::resolveBranding(null, $branding);
         $t = Shared::makeLabeler(self::LABELS, $data['language'] ?? null);

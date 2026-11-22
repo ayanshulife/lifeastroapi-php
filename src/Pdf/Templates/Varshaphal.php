@@ -206,6 +206,27 @@ final class Varshaphal
             'sign' => 'রাশি',
             'degree' => 'অংশ',
         ],
+        'pa' => [
+            'title_varsha' => 'ਵਰਸ਼ਫਲ: ਸਾਲਾਨਾ ਭਵਿੱਖਫਲ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'section_solar_return' => 'ਸੂਰਜ ਦੀ ਵਾਪਸੀ ਦਾ ਪਲ',
+            'section_planets_sr' => 'ਸੂਰਜ ਦੀ ਵਾਪਸੀ ਵੇਲੇ ਗ੍ਰਹਿ ਸਥਿਤੀ',
+            'section_outlook' => 'ਸਾਲਾਨਾ ਨਜ਼ਰੀਆ',
+            'solar_return_at' => 'ਸੂਰਜ ਦੀ ਵਾਪਸੀ ਦਾ ਸਮਾਂ',
+            'ascendant' => 'ਲਗਨ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'pada' => 'ਪਦ',
+            'muntha' => 'ਮੁੰਥਾ',
+            'varsha_lord' => 'ਵਰਸ਼ ਦਾ ਸੁਆਮੀ',
+            'house' => 'ਭਾਵ',
+            'from_natal_lagna' => 'ਜਨਮ ਲਗਨ ਤੋਂ',
+            'hora_number' => 'ਹੋਰਾ',
+            'planet' => 'ਗ੍ਰਹਿ',
+            'sign' => 'ਰਾਸ਼ੀ',
+            'degree' => 'ਅੰਸ਼',
+        ],
     ];
 
 
@@ -254,6 +275,11 @@ final class Varshaphal
             'favorable' => 'মুন্থার অবস্থান ভাব {house}, তাই {year} সাল সাধারণত অনুকূল থাকে; লক্ষ্যপূরণ, স্থিতি বা আধ্যাত্মিক অগ্রগতির সম্ভাবনা বাড়ে।',
             'challenging' => 'মুন্থার অবস্থান ভাব {house}, তাই {year} সাল কিছুটা কঠিন হতে পারে। স্বাস্থ্য, খরচ বা ঋণের ব্যাপারে সাবধান থাকবেন।',
             'mixed' => 'মুন্থার অবস্থান ভাব {house}; {year} সালে মিশ্র ফল দেখা দিতে পারে। বড় সিদ্ধান্তের আগে নিজের কুণ্ডলী ভালো করে দেখে নেবেন।',
+        ],
+        'pa' => [
+            'favorable' => 'ਮੁੰਥਾ ਦਾ ਭਾਵ {house} ਵਿੱਚ ਹੋਣਾ ਸਾਲ {year} ਨੂੰ ਆਮ ਤੌਰ \'ਤੇ ਅਨੁਕੂਲ ਬਣਾਉਂਦਾ ਹੈ; ਟੀਚੇ ਪੂਰੇ ਹੋਣ, ਟਿਕਾਅ ਜਾਂ ਅਧਿਆਤਮਕ ਤਰੱਕੀ ਦੀ ਸੰਭਾਵਨਾ ਵਧਦੀ ਹੈ।',
+            'challenging' => 'ਮੁੰਥਾ ਦਾ ਭਾਵ {house} ਵਿੱਚ ਹੋਣਾ ਸਾਲ {year} ਨੂੰ ਕੁਝ ਚੁਣੌਤੀ ਭਰਿਆ ਬਣਾ ਸਕਦਾ ਹੈ। ਸਿਹਤ, ਖ਼ਰਚ ਜਾਂ ਕਰਜ਼ੇ ਨਾਲ ਜੁੜੇ ਮਾਮਲਿਆਂ ਵਿੱਚ ਸਾਵਧਾਨੀ ਰੱਖੋ।',
+            'mixed' => 'ਮੁੰਥਾ ਭਾਵ {house} ਵਿੱਚ ਹੈ; ਸਾਲ {year} ਵਿੱਚ ਮਿਲੇ-ਜੁਲੇ ਨਤੀਜੇ ਆ ਸਕਦੇ ਹਨ। ਵੱਡੇ ਫ਼ੈਸਲਿਆਂ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀ ਕੁੰਡਲੀ ਨੂੰ ਡੂੰਘਾਈ ਨਾਲ ਜਾਂਚ ਲਓ।',
         ],
     ];
 
@@ -306,7 +332,7 @@ final class Varshaphal
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $esc = Shared::esc(...);
         $resolved = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $t = Shared::makeLabeler(self::LABELS, $data['Locale'] ?? null);
@@ -333,9 +359,13 @@ final class Varshaphal
 </section>';
 
         // Solar-return moment + ascendant summary.
+        $moment = Js::or(
+            $data['SolarReturnLocal'] ?? null,
+            Js::formatGenerated($data['SolarReturnISO'] ?? null),
+        );
         $solarReturn = '<h2>' . $esc($t('section_solar_return')) . '</h2>
 <p>
-  <strong>' . $esc($t('solar_return_at')) . ':</strong> ' . $esc($data['SolarReturnISO'] ?? null) . '<br>
+  <strong>' . $esc($t('solar_return_at')) . ':</strong> ' . $esc($moment) . '<br>
   <strong>' . $esc($t('ascendant')) . ':</strong>
   ' . $esc($asc['sign'] ?? null) . ' (' . $esc($asc['dms_within'] ?? null) . ') —
   ' . $esc($t('nakshatra')) . ': ' . $esc($asc['nakshatra'] ?? null) . ',

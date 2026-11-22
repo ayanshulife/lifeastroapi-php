@@ -13,6 +13,8 @@ location-aware calculations and pay-per-call billing. Free tier: 1,500 credits a
   connection open between calls. Bring your own PSR-18 client (Guzzle, Symfony) if you prefer.
 - **10 languages**: Vedic methods answer in `en`, `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`
   and `pa` with `lang:`.
+- **Branded PDF reports**: every report in all 10 languages, rendered by this package on your side
+  (Chrome, Edge or Gotenberg), or as HTML for an app to print. See [PDF reports](#pdf-reports).
 - **Typed**: PHP 8 named arguments, native types, enums for languages, ayanamsas and house
   systems, and a PHPDoc block on every method (description, credit cost, array shapes). Passes
   PHPStan at level max.
@@ -224,9 +226,9 @@ $chart = $client->chart->planets(...$arjun, lang: 'ta');   // the plain code wor
 | `ta` | `Lang::Ta` | Tamil | complete |
 | `kn` | `Lang::Kn` | Kannada | complete |
 | `ml` | `Lang::Ml` | Malayalam | complete |
-| `pa` | `Lang::Pa` | Punjabi | names and terms; longer prose is still English |
+| `pa` | `Lang::Pa` | Punjabi | complete |
 
-- `Lang::cases()` lists the codes; `$lang->isComplete()` is false only for `pa`.
+- `Lang::cases()` lists the codes; `$lang->isComplete()` is true for all ten.
 - **Where it works:** `panchang`, `calendar`, `festivals`, `eclipses`, `planetMoments`, `transit`,
   `milan`, `muhurta`, `chart`, `prashna`, `numerology`, `dasha`, `varshaphal`, `ashtakavarga`,
   `lalkitab`, `horoscope`, `reports`, `narrative` and `remedies`. The SDK sends it as both `lang`
@@ -425,8 +427,8 @@ retries, `Retry-After` and error mapping work the same. You can also implement
 ## PDF reports
 
 Turn the JSON of any `reports->*` method into a branded, print-ready PDF (kundli, match making,
-mangal dosha, sade sati, varshaphal, numerology, dasha analysis, horoscopes), in every language the
-report was requested in.
+mangal dosha, sade sati, varshaphal, numerology, dasha analysis, horoscopes) in any of the 10
+languages. Pass what the client returned: there is nothing to convert.
 
 **Where the PDF is made.** On your own server, by this package. LifeAstroAPI only returns the
 report JSON (that call costs the report's credits); turning it into HTML and PDF costs nothing and
@@ -470,14 +472,14 @@ The report's language is the `lang` you requested it in; the PDF needs nothing e
 Chromium or Edge for that one call. Only the browser is needed, no Node.js or Composer package:
 
 ```bash
-# Debian / Ubuntu (also in a php:8.x Docker image): the browser and fonts for every Indic script
+# Debian (also the php:8.x Docker images): the browser and fonts for every Indic script
 apt-get install -y chromium fonts-noto-core
-# macOS / Windows: an installed Google Chrome or Edge is found automatically
 ```
 
 The browser is looked up in `LIFEASTRO_CHROME`, `CHROME_PATH`, `PUPPETEER_EXECUTABLE_PATH`, then the
-usual install locations. Starting it takes about a second, so for more than one PDF start it once
-and pass it to every call:
+usual install locations (`PATH` on Linux, Applications on macOS, Program Files on Windows). To pick
+one yourself, set one of those variables or pass `launch(executablePath: ...)`. Starting it takes
+about a second, so for more than one PDF start it once and pass it to every call:
 
 ```php
 use LifeAstroApi\Pdf\Engine\ChromePdfEngine;
@@ -492,9 +494,18 @@ try {
 }
 ```
 
-When PHP runs as root (a Docker container), Chrome needs `--no-sandbox`; the SDK adds it then.
+When PHP runs as root (a Docker container), Chrome needs `--no-sandbox`; the SDK adds it then, and
+only then. Each engine has its own temporary browser profile, removed by `close()`. An engine
+belongs to one PHP process: after a fork (queue workers, for example) launch one in the child.
 `ChromePdfEngine::connect('ws://...')` uses a browser that is already running (for example a
 `chromedp/headless-shell` container).
+
+In Docker, add both to your image:
+
+```dockerfile
+FROM php:8.4-fpm
+RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-noto-core
+```
 
 **2. Gotenberg (no browser on your PHP server).** On shared hosting or a small container, run
 [Gotenberg](https://gotenberg.dev) anywhere you control and print through it:
@@ -510,17 +521,29 @@ $engine = new GotenbergPdfEngine('http://localhost:3000');   // optional: header
 $pdf = Reports::matchMakingPdf($report, engine: $engine);
 ```
 
-**3. HTML only.** If you cannot run either, send the HTML to the browser and let your user save it
-as PDF (`window.print()` → "Save as PDF"), or convert it with any tool you already use. The HTML
-sets A4 pages and margins in its own CSS.
+**3. HTML only.** `render*Html()` uses no browser, process, file or network. Send the HTML to the
+browser and let your user save it as PDF (`window.print()` → "Save as PDF"), or convert it with any
+tool you already use. The HTML sets A4 pages and margins in its own CSS.
 
 ```php
 return response(Reports::renderKundliLiteHtml($report))->header('Content-Type', 'text/html; charset=utf-8');
 ```
 
+**4. Desktop and mobile apps.** Let your PHP backend call the API and render, and let the app print
+the HTML with the platform's web view. The API key stays on your server. For a print API that
+ignores the CSS `@page` rule (iOS), send the page geometry along:
+
+```php
+echo json_encode([
+    'html' => Reports::renderKundliLiteHtml($report, $branding),
+    'print' => Reports::A4_PRINT_OPTIONS,   // width 595, height 842 and the margins, in points
+]);
+```
+
 ### Branding
 
-Every field is optional; what you pass wins over the branding inside the report JSON.
+Every field is optional; what you pass wins over the branding inside the report JSON. A blank or
+whitespace-only value counts as not set.
 
 ```php
 use LifeAstroApi\Pdf\Branding;
@@ -528,13 +551,19 @@ use LifeAstroApi\Pdf\Branding;
 $branding = new Branding(
     companyName: 'Acme Astro',
     logoUrl: 'https://acme.example/logo.png',   // or a data:image/... URI
-    primaryColor: '#6b21a8',                    // headings, table headers
-    secondaryColor: '#9333ea',                  // meta text, footer
+    primaryColor: '#6b21a8',                    // headings, banners, table headers, charts
+    secondaryColor: '#9333ea',                  // accents, meta text, footer
     footerText: 'Acme Astro · www.acme.example',
-    watermarkText: 'SAMPLE',
+    watermarkText: 'SAMPLE',                    // on every page, behind the content
 );
 // An array with the same keys works too: ['companyName' => 'Acme Astro', ...]
 ```
+
+- A colour too pale to read prints as a darker shade of itself; a word that is not a colour gives
+  the default.
+- The Brihad kundli follows the brand too: headings, banners, table heads, contents, charts, header
+  and footer. With the API's default colours it keeps its saffron design.
+- Company and footer text print as you wrote them. A long watermark is sized to stay on the page.
 
 ### Options
 
@@ -546,9 +575,25 @@ use LifeAstroApi\Pdf\Engine\PdfOptions;
 Reports::numerologyPdf($report, options: new PdfOptions(
     format: PaperFormat::A4,      // A3, A4, A5, Letter, Legal, Tabloid
     margin: new PdfMargin(top: '18mm', bottom: '22mm'),
-    timeout: 60,                  // seconds to load and print
+    timeout: 60,                  // seconds to load; printing may take four times as long
 ));
 ```
+
+| Option | Default | Effect |
+|--------|---------|--------|
+| `format` | A4 | Anything but A4 wins over the page's CSS size. |
+| `landscape` | false | Wins over the page's CSS size. |
+| `preferCssPageSize` | null | `true` keeps the CSS size whatever `format` and `landscape` say. |
+| `margin` | the report's own | A side you set wins; the others keep the report's. |
+| `printBackground` | true | `false` prints no fills, with dark text where it was white. |
+| `displayHeaderFooter`, `headerTemplate`, `footerTemplate` | off | Your running header and footer. Your footer replaces the report's footer line. |
+| `scale` | 1 | 0.1 to 2. |
+| `timeout` | 30 | Seconds to load; printing may take four times as long. |
+
+`kundliBrihadPdf()` has its running header and footer on unless you pass
+`displayHeaderFooter: false`. A header or footer template of your own wins over its templates, and
+your margins are merged side by side over 26mm top, 16mm bottom, 0 left and right. Give a Brihad
+kundli more time with `new PdfOptions(timeout: 120)`.
 
 ### Laravel: a PDF download
 
@@ -565,15 +610,24 @@ public function kundli(Request $request, LifeAstro $astro)
 }
 ```
 
-Brihad kundli PDFs are long (100+ pages) and print twice (the second time with the exact page of
+Brihad kundli PDFs are long (about 270 to 350 pages) and print twice (the second time with the exact page of
 every section in the table of contents): make them in a queued job, not in the web request.
 
 ### Good to know
 
-- **Fonts.** Indic text needs the Noto fonts on the machine that prints (`fonts-noto-core` above).
-  Missing fonts show as empty boxes.
+- **Fonts.** The text is shaped with the fonts of the machine that prints. Missing fonts show as
+  empty boxes.
+
+  | Where it prints | Fonts for the Indic scripts |
+  |-----------------|-----------------------------|
+  | Debian, Ubuntu, Docker | `fonts-noto-core` |
+  | Other Linux | Noto Sans for Devanagari, Bengali, Gujarati, Gurmukhi, Tamil, Telugu, Kannada and Malayalam |
+  | macOS | the system fonts, or Noto Sans when installed |
+  | Windows | the system's Nirmala UI, or Noto Sans when installed |
+  | Gotenberg | the fonts inside its image |
 - **Logo URL.** The browser fetches it while printing. Use your own HTTPS URL or a `data:image/...`
-  URI. Only `http(s)`, `data:image` and relative URLs are used; anything else is dropped.
+  URI. `//host/logo.png` is fetched over HTTPS. A relative URL is for HTML that your own site
+  serves, because a PDF has no base URL. Other schemes are dropped.
 - **Time.** With a running engine, a kundli or match-making PDF takes well under a second; starting
   the browser takes about one more.
 
@@ -597,10 +651,14 @@ its `scripts/manifest.mjs`), so the SDKs always have the same methods, names and
 Node SDK.
 
 The PDF templates in `src/Pdf/Templates/` are a port of the Node SDK's `src/pdf/templates/`.
-`composer pdf-goldens` renders 313 cases (every report, every language, with and without branding)
-with the Node sources; `tests/Pdf/PdfGoldenTest.php` checks that the PHP output is the same, byte for
-byte. After a template changes in the Node SDK, port the change, rerun `composer pdf-goldens` and
-the tests. `tests/Pdf/PdfEngineTest.php` prints real PDFs and is skipped when no Chrome is found.
+`composer pdf-goldens` renders 378 small cases (every report, every language, with and without
+branding) with the Node sources; `tests/Pdf/PdfGoldenTest.php` checks that the PHP output is the
+same, byte for byte. `tests/Pdf/PdfDeepParityTest.php` does the same for 432 full reports when
+their folder exists (`LIFEASTRO_PDF_WORK`, default `../LifeAstroAPI/pdf_work`) and is skipped
+otherwise. After a template changes in the Node SDK, copy its label tables and CSS with
+`node tool/ts-tables.mjs <file> <NAME>` (never retype Indic text), port the code, rerun
+`composer pdf-goldens` and the tests. The tests that print real PDFs (`--group chrome`) are skipped
+when no Chrome is found.
 
 `tool/live-sweep.php` calls every method once against a real server and lists the calls the API
 rejects. It spends credits (one call per endpoint) and has no default URL:

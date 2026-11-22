@@ -160,8 +160,9 @@ final class Query
             return '0';
         }
 
-        // Shortest round-trip digits (serialize_precision -1), e.g. "19.076", "1.0E-7", "1.5E+21".
-        $repr = var_export(abs($value), true);
+        // Shortest round-trip digits, e.g. "19.076", "1.0E-7", "1.5E+21". Unlike var_export() this
+        // does not follow the serialize_precision setting of the server.
+        $repr = sprintf('%.*H', -1, abs($value));
         $exponent = 0;
         $epos = stripos($repr, 'e');
         if ($epos !== false) {

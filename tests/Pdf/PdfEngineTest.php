@@ -11,6 +11,7 @@ use LifeAstroApi\Pdf\Engine\PdfMargin;
 use LifeAstroApi\Pdf\Engine\PdfOptions;
 use LifeAstroApi\Pdf\Engine\PdfOutline;
 use LifeAstroApi\Pdf\Reports;
+use LifeAstroApi\Tests\Support\RecordingEngine;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -123,7 +124,40 @@ final class PdfEngineTest extends TestCase
         self::assertGreaterThan(10, PdfOutline::pageCount($pdf));
         // The markers used to find the pages are links only in the first print, not in the PDF.
         self::assertSame([], PdfOutline::linkTargetPages($pdf));
+        self::assertStringContainsString('/Info ', substr($pdf, (int) strrpos($pdf, 'trailer')), 'keeps its title');
+        self::assertNoMarkerText($pdf);
         self::assertQpdfOk($pdf);
+    }
+
+    /** The markers take no height: with contents, Brihad is the plain print and the contents pages. */
+    public function testTheContentsDoNotMoveThePages(): void
+    {
+        $data = self::example('renderKundliBrihadHtml', 'hi');
+        $chrome = self::engine();
+        $margins = new PdfMargin('26mm', '16mm', '0', '0');
+        $options = (new PdfOptions(timeout: 120))->withHeaderFooter('<i></i>', '<i></i>', $margins);
+        $recorder = new RecordingEngine(static fn (string $html): string => $chrome->htmlToPdf($html, $options));
+        $pdf = Reports::kundliBrihadPdf($data, engine: $recorder);
+        preg_match('/class="toc-page"[^>]*>([0-9]+)</', $recorder->html[1] ?? '', $first);
+        // The cover, the contents, then Part 1.
+        $contentsPages = (int) ($first[1] ?? 0) - 2;
+        self::assertGreaterThan(0, $contentsPages);
+
+        $plain = Reports::htmlToPdf(Reports::renderKundliBrihadHtml($data), $options, $chrome);
+        self::assertSame(PdfOutline::pageCount($plain) + $contentsPages, PdfOutline::pageCount($pdf));
+    }
+
+    public function testFormatAndLandscapeWinOverTheReportsA4(): void
+    {
+        $letter = Reports::numerologyPdf([], null, new PdfOptions(format: PaperFormat::Letter), self::engine());
+        self::assertStringContainsString('/MediaBox [0 0 612 792]', $letter);
+
+        $wide = Reports::numerologyPdf([], null, new PdfOptions(landscape: true), self::engine());
+        self::assertMatchesRegularExpression('/\/MediaBox \[0 0 84[0-2][0-9.]* 59[4-6][0-9.]*\]/', $wide);
+
+        $css = new PdfOptions(format: PaperFormat::Letter, preferCssPageSize: true);
+        $kept = Reports::numerologyPdf([], null, $css, self::engine());
+        self::assertMatchesRegularExpression('/\/MediaBox \[0 0 59[4-6][0-9.]* 84[0-2][0-9.]*\]/', $kept);
     }
 
     public function testEvaluateRunsJavaScriptInThePage(): void
@@ -132,6 +166,21 @@ final class PdfEngineTest extends TestCase
         self::assertInstanceOf(ChromePdfEngine::class, $engine);
         $js = 'document.getElementById("x").textContent + " " + (1 + 2)';
         self::assertSame('ok 3', $engine->evaluate('<p id="x">ok</p>', $js));
+    }
+
+    /** With pdftotext installed: no locator token is left in the text of the PDF. */
+    private static function assertNoMarkerText(string $pdf): void
+    {
+        $tool = trim((string) shell_exec('command -v pdftotext 2>/dev/null'));
+        if ($tool === '') {
+            return;
+        }
+        $file = tempnam(sys_get_temp_dir(), 'lifeastro-test-');
+        self::assertIsString($file);
+        file_put_contents($file, $pdf);
+        $text = (string) shell_exec(escapeshellarg($tool) . ' ' . escapeshellarg($file) . ' -');
+        unlink($file);
+        self::assertStringNotContainsString('⟦', $text);
     }
 
     private static function assertQpdfOk(string $pdf): void

@@ -15,7 +15,9 @@ use LifeAstroApi\Http\Query;
  * loose JSON access.
  *
  * Regex note for ports: PHP's `/u` modifier also turns on Unicode `\w`, `\d` and `\b`, while
- * JavaScript keeps them ASCII. Write `[0-9]`, `[A-Za-z0-9_]` and {@see self::WB} instead.
+ * JavaScript keeps them ASCII. Write `[0-9]`, `[A-Za-z0-9_]` and {@see self::WB} instead. `\s` is
+ * Unicode in both, but not the same set (PHP adds U+0085 and U+180E, JavaScript adds U+FEFF):
+ * write {@see self::SPACE} inside a class, or pass the pattern through {@see self::pattern()}.
  *
  * @internal
  */
@@ -23,6 +25,17 @@ final class Js
 {
     /** JavaScript's ASCII `\b` (word boundary), for patterns that also use the `u` modifier. */
     public const WB = '(?:(?<=[A-Za-z0-9_])(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]))';
+
+    /** The characters of JavaScript's `\s` (and of `trim()`), for use inside a `/u` character class. */
+    public const SPACE = '\t\n\x{000B}\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}'
+        . '\x{205F}\x{3000}\x{FEFF}';
+
+    /** The non-ASCII characters of {@see self::SPACE} as UTF-8 bytes. */
+    private const WIDE_SPACES = [
+        "\u{00A0}", "\u{1680}", "\u{2000}", "\u{2001}", "\u{2002}", "\u{2003}", "\u{2004}", "\u{2005}",
+        "\u{2006}", "\u{2007}", "\u{2008}", "\u{2009}", "\u{200A}", "\u{2028}", "\u{2029}", "\u{202F}",
+        "\u{205F}", "\u{3000}", "\u{FEFF}",
+    ];
 
     private function __construct()
     {
@@ -60,7 +73,8 @@ final class Js
             $v === null => $nullAs,
             \is_string($v) => $v,
             \is_bool($v) => $v ? 'true' : 'false',
-            \is_int($v) => (string) $v,
+            // A JS number is a double: integers beyond 2^53 print rounded.
+            \is_int($v) => $v > 2 ** 53 || $v < -(2 ** 53) ? Query::formatFloat((float) $v) : (string) $v,
             \is_float($v) => Query::formatFloat($v),
             \is_array($v) => array_is_list($v)
                 ? implode(',', array_map(static fn (mixed $e): string => $e === null ? '' : self::str($e), $v))
@@ -69,10 +83,24 @@ final class Js
         };
     }
 
-    /** JS `Math.round`: halves round up (towards +infinity). */
+    /** JS `Math.round`: a half goes up (-0.5 to 0), and 0.49999999999999994 down. */
     public static function round(float|int $x): int
     {
-        return (int) floor($x + 0.5);
+        $down = floor((float) $x);
+
+        return (int) ($x - $down >= 0.5 ? $down + 1 : $down);
+    }
+
+    /** JS `s.length`: UTF-16 code units. */
+    public static function length(string $s): int
+    {
+        return intdiv(\strlen(mb_convert_encoding($s, 'UTF-16LE', 'UTF-8')), 2);
+    }
+
+    /** JS `s.toLowerCase()` for ASCII, whatever the process locale. */
+    public static function asciiLower(string $s): string
+    {
+        return strtr($s, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
     }
 
     /**
@@ -118,22 +146,72 @@ final class Js
         return ($negative ? '-' : '') . $out;
     }
 
-    /** JS `s.trim()`: also strips Unicode spaces, NBSP, U+FEFF and the line separators. */
-    public static function trim(string $s): string
+    /** A pattern written with JS `\s` / `\S` (outside a class, or as `[\s\S]`) as a PCRE pattern. */
+    public static function pattern(string $re): string
     {
-        $out = preg_replace('/^[\s\x{FEFF}]+|[\s\x{FEFF}]+$/uD', '', $s);
-
-        // A text PCRE cannot handle (very large, or not UTF-8) is returned untrimmed, never lost.
-        return $out ?? $s;
+        return strtr($re, [
+            '[\s\S]' => '[\s\S]',
+            '\s' => '[' . self::SPACE . ']',
+            '\S' => '[^' . self::SPACE . ']',
+        ]);
     }
 
-    /** JS `String(n).padStart(width, pad)`. */
-    public static function padStart(mixed $v, int $width, string $pad = ' '): string
+    /** JS `s.trim()`, without a regex, so a long text never runs into a PCRE limit. */
+    public static function trim(string $s): string
     {
-        $s = self::str($v);
-        $len = mb_strlen($s);
+        $start = self::skipSpace($s, 0);
+        $end = \strlen($s);
+        while ($end > $start) {
+            $c = $s[$end - 1];
+            if (str_contains(" \n\t\r\x0B\f", $c)) {
+                $end--;
+                continue;
+            }
+            if (\ord($c) < 0x80) {
+                break;
+            }
+            foreach (self::WIDE_SPACES as $space) {
+                $at = $end - \strlen($space);
+                if ($at >= $start && substr($s, $at, \strlen($space)) === $space) {
+                    $end = $at;
+                    continue 2;
+                }
+            }
+            break;
+        }
 
-        return $len >= $width ? $s : str_repeat($pad, $width - $len) . $s;
+        return substr($s, $start, $end - $start);
+    }
+
+    /** The byte offset after the run of JS `\s` characters that starts at `$i`. */
+    public static function skipSpace(string $s, int $i): int
+    {
+        $n = \strlen($s);
+        while ($i < $n) {
+            $c = $s[$i];
+            if (str_contains(" \n\t\r\x0B\f", $c)) {
+                $i++;
+                continue;
+            }
+            if (\ord($c) < 0xC2) {
+                break;
+            }
+            foreach (self::WIDE_SPACES as $space) {
+                if (substr($s, $i, \strlen($space)) === $space) {
+                    $i += \strlen($space);
+                    continue 2;
+                }
+            }
+            break;
+        }
+
+        return $i;
+    }
+
+    /** JS `s.trim().length === 0`. */
+    public static function isBlank(string $s): bool
+    {
+        return self::skipSpace($s, 0) === \strlen($s);
     }
 
     /**
@@ -149,7 +227,8 @@ final class Js
         $rest = [];
         foreach (array_keys($m) as $k) {
             $s = (string) $k;
-            if (preg_match('/^(0|[1-9][0-9]{0,8})$/', $s) === 1) {
+            // An array index in JS: up to 2^32 - 2.
+            if (preg_match('/^(0|[1-9][0-9]{0,9})$/D', $s) === 1 && (float) $s < 4294967295.0) {
                 $ints[] = $s;
             } else {
                 $rest[] = $s;
@@ -158,6 +237,33 @@ final class Js
         usort($ints, static fn (string $a, string $b): int => (int) $a <=> (int) $b);
 
         return [...$ints, ...$rest];
+    }
+
+    /**
+     * What JS `Object.keys(v)` and `v[key]` see: an object or array as it is, a string as its
+     * UTF-16 code units (half an emoji prints as U+FFFD), anything else nothing.
+     *
+     * @return array<mixed>
+     */
+    public static function indexable(mixed $v): array
+    {
+        if (\is_array($v)) {
+            return $v;
+        }
+        if (!\is_string($v)) {
+            return [];
+        }
+        $units = [];
+        foreach (mb_str_split($v, 1, 'UTF-8') as $char) {
+            if (\strlen($char) === 4) {
+                $units[] = "\u{FFFD}";
+                $units[] = "\u{FFFD}";
+            } else {
+                $units[] = $char;
+            }
+        }
+
+        return $units;
     }
 
     /**
@@ -228,50 +334,49 @@ final class Js
         return \is_int($v) || \is_float($v);
     }
 
-    /** A value read as a number the way the templates do (`Number(v)`, NaN as null). */
-    public static function toNumber(mixed $v): int|float|null
-    {
-        if (\is_int($v) || \is_float($v)) {
-            return $v;
-        }
-        if (\is_string($v) && is_numeric(trim($v))) {
-            return trim($v) + 0;
-        }
-
-        return null;
-    }
-
     /**
-     * `new Date(iso)` for the ISO-8601 strings the API sends: a date-only string is UTC midnight
-     * (as in JS). Null when the string is not a date JS would read.
+     * `new Date(iso)` for ISO-8601 strings (what the API sends), with the limits of JavaScript's
+     * parser: day 1..31 rolls over (30 February is 2 March), hour 24 only as 24:00:00, seconds
+     * up to 59, no offset on a date alone. A time with no zone is read as UTC (Node's
+     * `parseTimestamp`), so the output does not depend on the server's time zone. Null when the
+     * string is not such a date.
      */
     public static function parseDate(string $iso): ?\DateTimeImmutable
     {
-        $s = trim($iso);
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) === 1) {
-            $s .= 'T00:00:00Z';
-        }
-        $iso8601 = '/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?(?:Z|[+-]\d{2}:?\d{2})?$/i';
-        if (preg_match($iso8601, $s) !== 1) {
+        $re = '/^([0-9]{4})(?:-([0-9]{2})(?:-([0-9]{2}))?)?'
+            . '([Tt ]([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:\.([0-9]+))?)?)?'
+            . '(?:[Zz]|([+-])([0-9]{2}):?([0-9]{2}))?$/D';
+        if (preg_match($re, $iso, $m, PREG_UNMATCHED_AS_NULL) !== 1) {
             return null;
         }
-        try {
-            return new \DateTimeImmutable($s, new \DateTimeZone('UTC'));
-        } catch (\Exception) {
+        $month = (int) ($m[2] ?? '1');
+        $day = (int) ($m[3] ?? '1');
+        $hour = (int) ($m[5] ?? '0');
+        $minute = (int) ($m[6] ?? '0');
+        $second = (int) ($m[7] ?? '0');
+        $sign = $m[9] ?? null;
+        $offsetHours = (int) ($m[10] ?? '0');
+        $offsetMinutes = (int) ($m[11] ?? '0');
+        if (
+            $month < 1 || $month > 12 || $day < 1 || $day > 31 || $minute > 59 || $second > 59
+            || $offsetHours > 23 || $offsetMinutes > 59
+            || (($m[4] ?? null) === null && $sign !== null)
+            || $hour > 24 || ($hour === 24 && ($minute + $second > 0 || trim($m[8] ?? '', '0') !== ''))
+        ) {
             return null;
         }
-    }
+        $offset = ($sign === '-' ? -60 : 60) * ($offsetHours * 60 + $offsetMinutes);
+        $local = (new \DateTimeImmutable('@0'))
+            ->setDate((int) $m[1], $month, $day)
+            ->setTime($hour, $minute, $second);
 
-    /** JS `Number.isNaN(new Date(iso).getTime())` is false, i.e. the string is a readable date. */
-    public static function isDate(mixed $iso): bool
-    {
-        return \is_string($iso) && self::parseDate($iso) !== null;
+        return $local->setTimestamp($local->getTimestamp() - ($sign === null ? 0 : $offset));
     }
 
     /**
-     * `YYYY-MM-DD HH:MM UTC` from an ISO-8601 timestamp, as the templates' `formatGenerated` does
-     * with `new Date(iso)` (the kundliLite variant: '' for an empty value, the input when it is not
-     * a date). Check a template's own variant before reusing this.
+     * The templates' `formatGenerated`: `YYYY-MM-DD HH:MM UTC` from an ISO-8601 timestamp, '' for
+     * an empty value, the input when it is not a date. The year is not padded, as in JS
+     * (`0001-01-01T00:00:00Z` gives `1-01-01 00:00 UTC`).
      */
     public static function formatGenerated(mixed $iso): string
     {
@@ -281,6 +386,6 @@ final class Js
         $s = self::str($iso);
         $d = self::parseDate($s);
 
-        return $d === null ? $s : $d->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i') . ' UTC';
+        return $d === null ? $s : (int) $d->format('Y') . $d->format('-m-d H:i') . ' UTC';
     }
 }

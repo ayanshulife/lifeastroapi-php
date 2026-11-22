@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LifeAstroApi\Pdf\Templates;
 
 use LifeAstroApi\Pdf\Branding;
+use LifeAstroApi\Pdf\Colors;
 use LifeAstroApi\Pdf\Js;
 use LifeAstroApi\Pdf\Locales;
 use LifeAstroApi\Pdf\Shared;
@@ -49,7 +50,7 @@ final class KundliBrihad
             'gems_stone' => 'Gemstone',
             'gems_planet' => 'Planet',
             'gems_reason' => 'Basis',
-            'gems_note' => 'Wear a gemstone only after consulting a qualified astrologer; the right weight, metal and day of wearing matter.',
+            'gems_note' => 'Wear a gemstone only after checking your chart fully; the right weight, metal and day of wearing matter.',
             'section_ghata' => 'Ghata Chakra (Inauspicious Points)',
             'ghata_intro' => 'The Ghata Chakra marks the inauspicious weekday, tithi, month and nakshatra for the native.',
             'ghata_weekday' => 'Inauspicious Weekday',
@@ -236,7 +237,7 @@ final class KundliBrihad
             'gems_stone' => 'रत्न',
             'gems_planet' => 'ग्रह',
             'gems_reason' => 'आधार',
-            'gems_note' => 'रत्न किसी योग्य ज्योतिषी से परामर्श के बाद ही धारण कीजिए; उचित वजन, धातु एवं धारण का दिन महत्वपूर्ण है।',
+            'gems_note' => 'अपनी कुंडली को पूरी तरह जाँच लेने के बाद ही रत्न धारण कीजिए; उचित वजन, धातु एवं धारण का दिन महत्वपूर्ण है।',
             'section_ghata' => 'घात चक्र (अशुभ बिंदु)',
             'ghata_intro' => 'घात चक्र आपके लिए अशुभ वार, तिथि, मास एवं नक्षत्र दर्शाता है।',
             'ghata_weekday' => 'अशुभ वार',
@@ -423,7 +424,7 @@ final class KundliBrihad
             'gems_stone' => 'रत्न',
             'gems_planet' => 'ग्रह',
             'gems_reason' => 'आधार',
-            'gems_note' => 'रत्न योग्य ज्योतिषाचा सल्ला घेऊनच धारण करा; योग्य वजन, धातू व धारण करण्याचा दिवस महत्त्वाचा आहे.',
+            'gems_note' => 'तुमची पत्रिका पूर्णपणे तपासूनच रत्न धारण करा; योग्य वजन, धातू व धारण करण्याचा दिवस महत्त्वाचा आहे.',
             'section_ghata' => 'घात चक्र (अशुभ बिंदू)',
             'ghata_intro' => 'घात चक्र तुमच्यासाठी अशुभ वार, तिथी, महिना व नक्षत्र दर्शवते.',
             'ghata_weekday' => 'अशुभ वार',
@@ -1707,6 +1708,193 @@ final class KundliBrihad
             'citations_none' => 'এই কুণ্ডলীর জন্য এখনো কোনো শাস্ত্রীয় তথ্যসূত্র পাওয়া যায়নি।',
             'citations_intro' => 'এই রিপোর্টের প্রতিটি ব্যাখ্যা কোনো না কোনো শাস্ত্রীয় গ্রন্থের উপর ভিত্তি করে। নিচে উদ্ধৃত সূত্রগুলোর তালিকা দেওয়া হলো:',
         ],
+        'pa' => [
+            'section_avakahada' => 'ਅਵਕਹੜਾ ਚੱਕਰ (ਜਨਮ ਦਾ ਵੇਰਵਾ)',
+            'avk_paya' => 'ਪਾਇਆ',
+            'avk_varna' => 'ਵਰਣ',
+            'avk_vashya' => 'ਵਸ਼ਯ',
+            'avk_yoni' => 'ਯੋਨੀ',
+            'avk_gana' => 'ਗਣ',
+            'avk_nadi' => 'ਨਾੜੀ',
+            'avk_tatva' => 'ਤੱਤ',
+            'avk_nak_lord' => 'ਨਛੱਤਰ ਦਾ ਸੁਆਮੀ',
+            'avk_rashi_lord' => 'ਰਾਸ਼ੀ ਦਾ ਸੁਆਮੀ',
+            'avk_lagna_lord' => 'ਲਗਨ ਦਾ ਸੁਆਮੀ',
+            'section_panchang' => 'ਜਨਮ ਵੇਲੇ ਦਾ ਪੰਚਾਂਗ',
+            'panchang_intro' => 'ਤੁਹਾਡੇ ਜਨਮ ਵੇਲੇ ਦਾ ਪੰਚਾਂਗ: ਤਿਥੀ, ਵਾਰ, ਨਛੱਤਰ, ਯੋਗ ਅਤੇ ਕਰਣ।',
+            'panchang_tithi' => 'ਤਿਥੀ',
+            'panchang_vara' => 'ਵਾਰ',
+            'panchang_nakshatra' => 'ਨਛੱਤਰ',
+            'panchang_yoga' => 'ਯੋਗ',
+            'panchang_karana' => 'ਕਰਣ',
+            'section_gems' => 'ਰਤਨ ਵਿਚਾਰ',
+            'gems_intro' => 'ਤੁਹਾਡੀ ਕੁੰਡਲੀ ਦੇ ਸਭ ਤੋਂ ਸ਼ੁਭ ਭਾਵਾਂ (ਲਗਨ ਅਤੇ ਤ੍ਰਿਕੋਣ) ਦੇ ਸੁਆਮੀਆਂ ਨੂੰ ਬਲ ਦੇਣ ਵਾਲੇ ਰਤਨ।',
+            'gems_kind' => 'ਕਿਸਮ',
+            'gems_stone' => 'ਰਤਨ',
+            'gems_planet' => 'ਗ੍ਰਹਿ',
+            'gems_reason' => 'ਆਧਾਰ',
+            'gems_note' => 'ਆਪਣੀ ਕੁੰਡਲੀ ਚੰਗੀ ਤਰ੍ਹਾਂ ਜਾਂਚੇ ਬਿਨਾਂ ਕੋਈ ਰਤਨ ਨਾ ਪਹਿਨੋ; ਸਹੀ ਵਜ਼ਨ, ਧਾਤ ਅਤੇ ਪਹਿਨਣ ਦਾ ਦਿਨ ਮਹੱਤਵਪੂਰਨ ਹਨ।',
+            'section_ghata' => 'ਘਾਤ ਚੱਕਰ (ਅਸ਼ੁਭ ਬਿੰਦੂ)',
+            'ghata_intro' => 'ਘਾਤ ਚੱਕਰ ਤੁਹਾਡੇ ਲਈ ਅਸ਼ੁਭ ਵਾਰ, ਤਿਥੀ, ਮਹੀਨਾ ਅਤੇ ਨਛੱਤਰ ਦਰਸਾਉਂਦਾ ਹੈ।',
+            'ghata_weekday' => 'ਅਸ਼ੁਭ ਵਾਰ',
+            'ghata_tithi' => 'ਤਿਥੀ',
+            'ghata_month' => 'ਮਹੀਨਾ',
+            'ghata_nakshatra' => 'ਨਛੱਤਰ',
+            'ghata_yoga' => 'ਯੋਗ',
+            'ghata_karana' => 'ਕਰਣ',
+            'ghata_prahar' => 'ਪਹਿਰ',
+            'ghata_rashi' => 'ਘਾਤ ਰਾਸ਼ੀ',
+            'section_chalit' => 'ਭਾਵ ਚਲਿਤ (ਭਾਵ-ਸੰਧੀ ਕੁੰਡਲੀ)',
+            'chalit_intro' => 'ਚਲਿਤ ਕੁੰਡਲੀ ਗ੍ਰਹਿਆਂ ਨੂੰ ਸਹੀ ਭਾਵ-ਸੰਧੀ (ਸ਼੍ਰੀਪਤੀ) ਅਨੁਸਾਰ ਰੱਖਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਰਾਸ਼ੀ ਕੁੰਡਲੀ ਵਿੱਚ ਲੁਕੇ ਭਾਵ-ਬਦਲਾਅ ਸਾਹਮਣੇ ਆਉਂਦੇ ਹਨ।',
+            'chalit_house' => 'ਭਾਵ',
+            'chalit_begin' => 'ਆਰੰਭ',
+            'chalit_madhya' => 'ਮੱਧ',
+            'chalit_planets' => 'ਗ੍ਰਹਿਆਂ ਦਾ ਭਾਵ-ਬਦਲਾਅ',
+            'chalit_rashi_house' => 'ਰਾਸ਼ੀ ਭਾਵ',
+            'chalit_bhava_house' => 'ਚਲਿਤ ਭਾਵ',
+            'chalit_shifted' => 'ਬਦਲਿਆ',
+            'section_kp' => 'ਕੇਪੀ ਪੱਧਤੀ (ਕ੍ਰਿਸ਼ਨਮੂਰਤੀ ਪੱਧਤੀ)',
+            'kp_intro' => 'ਕੇਪੀ ਨਛੱਤਰ ਪੱਧਤੀ ਅਨੁਸਾਰ ਭਾਵ-ਸੰਧੀ ਦੇ ਉਪ-ਸੁਆਮੀ ਅਤੇ ਗ੍ਰਹਿਆਂ ਦੇ ਕਾਰਕਤਵ।',
+            'kp_star_lord' => 'ਨਛੱਤਰ ਦਾ ਸੁਆਮੀ',
+            'kp_sub_lord' => 'ਉਪ-ਸੁਆਮੀ',
+            'kp_subsub_lord' => 'ਉਪ-ਉਪ-ਸੁਆਮੀ',
+            'kp_significators' => 'ਗ੍ਰਹਿ ਕਾਰਕ',
+            'kp_signifies_houses' => 'ਕਾਰਕ ਭਾਵ',
+            'kp_ruling_planets' => 'ਸ਼ਾਸਕ ਗ੍ਰਹਿ',
+            'kp_rp_role' => 'ਭੂਮਿਕਾ',
+            'kp_rp_lagna_nakshatra_lord' => 'ਲਗਨ ਨਛੱਤਰ ਦਾ ਸੁਆਮੀ',
+            'kp_rp_lagna_rashi_lord' => 'ਲਗਨ ਰਾਸ਼ੀ ਦਾ ਸੁਆਮੀ',
+            'kp_rp_moon_nakshatra_lord' => 'ਚੰਦਰ ਨਛੱਤਰ ਦਾ ਸੁਆਮੀ',
+            'kp_rp_moon_rashi_lord' => 'ਚੰਦਰ ਰਾਸ਼ੀ ਦਾ ਸੁਆਮੀ',
+            'kp_rp_day_lord' => 'ਵਾਰ ਦਾ ਸੁਆਮੀ',
+            'kp_rp_lagna_sub_lord' => 'ਲਗਨ ਦਾ ਉਪ-ਸੁਆਮੀ',
+            'kp_rp_moon_sub_lord' => 'ਚੰਦਰਮਾ ਦਾ ਉਪ-ਸੁਆਮੀ',
+            'section_jaimini' => 'ਜੈਮਿਨੀ ਪੱਧਤੀ',
+            'jaimini_charakarakas' => 'ਚਰ ਕਾਰਕ',
+            'jaimini_karaka' => 'ਕਾਰਕ',
+            'jaimini_karakamsa' => 'ਕਾਰਕਾਂਸ਼',
+            'jaimini_swamsa' => 'ਸਵਾਂਸ਼',
+            'jaimini_arudha' => 'ਆਰੂੜ੍ਹ ਪਦ',
+            'jaimini_pada' => 'ਪਦ',
+            'section_ishta' => 'ਇਸ਼ਟ ਦੇਵਤਾ',
+            'ishta_intro' => 'ਇਸ਼ਟ ਦੇਵਤਾ ਅਧਿਆਤਮਕ ਉੱਨਤੀ ਲਈ ਤੁਹਾਡੇ ਆਪਣੇ ਪੂਜਣਯੋਗ ਦੇਵਤਾ ਹਨ, ਜਿਨ੍ਹਾਂ ਨੂੰ ਕਾਰਕਾਂਸ਼ ਤੋਂ ਬਾਰ੍ਹਵੇਂ ਭਾਵ ਤੋਂ ਜਾਣਿਆ ਜਾਂਦਾ ਹੈ।',
+            'ishta_deity' => 'ਦੇਵਤਾ',
+            'ishta_12th_sign' => 'ਕਾਰਕਾਂਸ਼ ਤੋਂ 12ਵੀਂ ਰਾਸ਼ੀ',
+            'ishta_graha' => 'ਨਿਰਧਾਰਕ ਗ੍ਰਹਿ',
+            'section_maitri' => 'ਮੈਤ੍ਰੀ ਚੱਕਰ (ਗ੍ਰਹਿ ਮੈਤ੍ਰੀ)',
+            'maitri_intro' => 'ਗ੍ਰਹਿਆਂ ਵਿਚਕਾਰ ਨੈਸਰਗਿਕ, ਤਤਕਾਲੀ ਅਤੇ ਪੰਚਧਾ (ਸਾਂਝੇ) ਮੈਤ੍ਰੀ ਸੰਬੰਧ।',
+            'maitri_naisargik' => 'ਨੈਸਰਗਿਕ (ਕੁਦਰਤੀ)',
+            'maitri_tatkalik' => 'ਤਤਕਾਲੀ (ਸਮੇਂ ਅਨੁਸਾਰ)',
+            'maitri_panchadha' => 'ਪੰਚਧਾ (ਸਾਂਝਾ)',
+            'section_avastha' => 'ਗ੍ਰਹਿ ਅਵਸਥਾ',
+            'avastha_intro' => 'ਬਾਲਾਦਿ, ਜਾਗ੍ਰਦਾਦਿ ਅਤੇ ਦੀਪਤਾਦਿ ਪੱਧਤੀ ਅਨੁਸਾਰ ਹਰ ਗ੍ਰਹਿ ਦੀਆਂ ਅਵਸਥਾਵਾਂ।',
+            'avastha_baladi' => 'ਬਾਲਾਦਿ',
+            'avastha_jagradadi' => 'ਜਾਗ੍ਰਦਾਦਿ',
+            'avastha_deeptadi' => 'ਦੀਪਤਾਦਿ',
+            'section_lalkitab' => 'ਲਾਲ ਕਿਤਾਬ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'lalkitab_intro' => 'ਲਾਲ ਕਿਤਾਬ ਦੇ ਭਾਵ, ਪਿੱਤਰ ਰਿਣ ਅਤੇ ਤੇਵਾ ਵਰਗੀਕਰਨ।',
+            'lalkitab_planets' => 'ਗ੍ਰਹਿ ਸਥਿਤੀ',
+            'lalkitab_rins' => 'ਪਿੱਤਰ ਰਿਣ',
+            'lalkitab_rin' => 'ਰਿਣ',
+            'lalkitab_status' => 'ਸਥਿਤੀ',
+            'lk_present' => 'ਮੌਜੂਦ',
+            'lk_absent' => 'ਗ਼ੈਰਹਾਜ਼ਰ',
+            'section_shadbala' => 'ਸ਼ਡਬਲ (ਛੇ ਕਿਸਮਾਂ ਦਾ ਬਲ)',
+            'shadbala_intro' => 'ਰੂਪ ਵਿੱਚ ਕੁੱਲ ਸ਼ਡਬਲ, ਸਭ ਤੋਂ ਬਲਵਾਨ ਤੋਂ ਸਭ ਤੋਂ ਕਮਜ਼ੋਰ ਗ੍ਰਹਿ ਤੱਕ ਕ੍ਰਮ ਵਿੱਚ।',
+            'shadbala_rupas' => 'ਰੂਪ',
+            'shadbala_rank' => 'ਕ੍ਰਮ',
+            'section_bhavabala' => 'ਭਾਵ ਬਲ (ਭਾਵ ਦੀ ਤਾਕਤ)',
+            'bhavabala_intro' => 'ਬਾਰਾਂ ਭਾਵਾਂ ਵਿੱਚੋਂ ਹਰ ਇੱਕ ਦੀ ਤਾਕਤ: ਭਾਵੇਸ਼ ਬਲ, ਦਿਗਬਲ ਅਤੇ ਦ੍ਰਿਸ਼ਟੀ ਬਲ।',
+            'bb_lord' => 'ਭਾਵੇਸ਼ ਬਲ',
+            'bb_dig' => 'ਦਿਗਬਲ',
+            'bb_drsti' => 'ਦ੍ਰਿਸ਼ਟੀ ਬਲ',
+            'bb_total' => 'ਕੁੱਲ',
+            'section_ashtakavarga' => 'ਅਸ਼ਟਕਵਰਗ',
+            'ashtakavarga_intro' => 'ਹਰ ਰਾਸ਼ੀ ਦੇ ਸਰਵਾਸ਼ਟਕਵਰਗ ਦੇ ਸ਼ੁਭ ਬਿੰਦੂਆਂ ਦਾ ਜੋੜ, ਅਤੇ ਗ੍ਰਹਿ ਅਨੁਸਾਰ ਭਿੰਨਾਸ਼ਟਕਵਰਗ।',
+            'ashtakavarga_sav' => 'ਰਾਸ਼ੀ',
+            'ashtakavarga_bindus' => 'ਬਿੰਦੂ',
+            'ashtakavarga_total' => 'ਕੁੱਲ',
+            'ashtakavarga_prastar' => 'ਗ੍ਰਹਿ ਅਨੁਸਾਰ ਕੁੱਲ',
+            'ashtakavarga_planet_total' => 'ਕੁੱਲ ਬਿੰਦੂ',
+            'section_varshaphal' => 'ਵਰਸ਼ਫਲ (ਸਾਲਾਨਾ ਕੁੰਡਲੀ)',
+            'section_mudda' => 'ਮਾਸਿਕ ਭਵਿੱਖਫਲ (ਮੁੱਦਾ ਦਸ਼ਾ)',
+            'varshaphal_to' => 'ਤੋਂ',
+            'varshaphal_intro' => 'ਮੁੰਥਾ, ਵਰਸ਼ੇਸ਼, ਸਹਮ ਅਤੇ ਪੰਚਵਰਗੀ ਬਲ ਸਮੇਤ ਸਾਲਾਨਾ ਸੂਰਜ-ਵਾਪਸੀ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ।',
+            'varshaphal_year' => 'ਸਾਲ',
+            'varshaphal_muntha' => 'ਮੁੰਥਾ',
+            'varshaphal_lord' => 'ਵਰਸ਼ੇਸ਼',
+            'varshaphal_sahams' => 'ਸਹਮ (ਸੰਵੇਦਨਸ਼ੀਲ ਬਿੰਦੂ)',
+            'varshaphal_saham' => 'ਸਹਮ',
+            'varshaphal_panchavargeeya' => 'ਪੰਚਵਰਗੀ ਬਲ',
+            'varshaphal_vishwa' => 'ਵਿਸ਼ਵ',
+            'section_rajyoga' => 'ਰਾਜਯੋਗ ਦੀ ਸ਼ਕਤੀ ਅਤੇ ਸੁਨਹਿਰੀ ਸਮਾਂ',
+            'rajyoga_strength' => 'ਰਾਜਯੋਗ ਦੀ ਸ਼ਕਤੀ',
+            'rajyoga_planets' => 'ਯੋਗਕਾਰਕ ਗ੍ਰਹਿ',
+            'rajyoga_swarnim' => 'ਸੁਨਹਿਰੀ ਸਮਾਂ',
+            'rajyoga_from' => 'ਤੋਂ',
+            'rajyoga_to' => 'ਤੱਕ',
+            'title_brihad' => 'ਬ੍ਰਿਹਤ ਕੁੰਡਲੀ',
+            'subtitle_brihad' => 'ਵਿਸਤ੍ਰਿਤ ਵੈਦਿਕ ਜੋਤਿਸ਼ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'in' => 'ਰਾਸ਼ੀ:',
+            'generated' => 'ਤਿਆਰ',
+            'part_foundations' => 'ਭਾਗ 1: ਆਧਾਰ',
+            'part_life_reading' => 'ਭਾਗ 2: ਤੁਹਾਡਾ ਜੀਵਨ-ਦਰਸ਼ਨ',
+            'part_yoga_dosha' => 'ਭਾਗ 3: ਯੋਗ ਅਤੇ ਦੋਸ਼',
+            'part_dasha' => 'ਭਾਗ 4: ਦਸ਼ਾ ਫਲ',
+            'part_remedies' => 'ਭਾਗ 5: ਉਪਾਅ ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ',
+            'part_technical' => 'ਭਾਗ 6: ਤਕਨੀਕੀ ਸਾਰਣੀਆਂ',
+            'part_varshaphal' => 'ਭਾਗ 7: ਵਰਸ਼ਫਲ (ਸਾਲਾਨਾ)',
+            'section_chart' => 'ਜਨਮ ਕੁੰਡਲੀ ਦਾ ਸਾਰ',
+            'chart_lagna' => 'ਲਗਨ ਕੁੰਡਲੀ',
+            'chart_navamsa' => 'ਨਵਾਂਸ਼ ਕੁੰਡਲੀ',
+            'section_graha_sthiti' => 'ਗ੍ਰਹਿ ਸਥਿਤੀ',
+            'section_planets_analysis' => 'ਗ੍ਰਹਿ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'section_houses' => 'ਭਾਵ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'section_yogas' => 'ਕੁੰਡਲੀ ਦੇ ਯੋਗ',
+            'section_dashas' => 'ਵਿੰਸ਼ੋਤਰੀ ਦਸ਼ਾ: ਜੀਵਨ ਕਾਲ',
+            'section_remedies' => 'ਸੁਝਾਏ ਗਏ ਉਪਾਅ',
+            'ascendant' => 'ਲਗਨ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'pada' => 'ਪਦ',
+            'planet' => 'ਗ੍ਰਹਿ',
+            'sign' => 'ਰਾਸ਼ੀ',
+            'degree' => 'ਅੰਸ਼',
+            'house' => 'ਭਾਵ',
+            'lord' => 'ਸੁਆਮੀ',
+            'current_dasha' => 'ਮੌਜੂਦਾ ਮਹਾਦਸ਼ਾ',
+            'upcoming_dashas' => 'ਆਉਣ ਵਾਲੀਆਂ ਮਹਾਦਸ਼ਾਵਾਂ',
+            'years' => 'ਸਾਲ',
+            'date_to' => 'ਤੋਂ',
+            'yogas_none' => 'ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ ਕੋਈ ਪ੍ਰਮੁੱਖ ਯੋਗ ਨਹੀਂ ਮਿਲਿਆ।',
+            'dashas_none' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਦਸ਼ਾ ਦੀ ਗਣਨਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
+            'remedies_none' => 'ਇਸ ਸਮੇਂ ਕਿਸੇ ਖ਼ਾਸ ਉਪਾਅ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।',
+            'house_no_content' => 'ਇਸ ਭਾਵ ਦੀ ਵਿਸਤ੍ਰਿਤ ਵਿਆਖਿਆ ਤਿਆਰ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ।',
+            'source' => 'ਸਰੋਤ',
+            'section_divisionals' => 'ਵਰਗ ਕੁੰਡਲੀਆਂ',
+            'divisionals_intro' => 'ਵਰਗ ਕੁੰਡਲੀਆਂ ਜੀਵਨ ਦੇ ਖ਼ਾਸ ਖੇਤਰਾਂ ਨੂੰ ਡੂੰਘਾਈ ਨਾਲ ਦੇਖਦੀਆਂ ਹਨ; ਹਰ ਇੱਕ ਵੱਖਰੇ ਪੱਖ ਦਾ ਬਰੀਕ ਵਿਸ਼ਲੇਸ਼ਣ ਦਿੰਦੀ ਹੈ, ਜਿਵੇਂ ਧਨ, ਭੈਣ-ਭਰਾ, ਵਿਆਹ, ਕਰੀਅਰ ਅਤੇ ਅਧਿਆਤਮਕ ਉੱਨਤੀ।',
+            'section_doshas' => 'ਦੋਸ਼ ਵਿਸ਼ਲੇਸ਼ਣ',
+            'section_predictions' => 'ਜੀਵਨ ਦੇ ਖੇਤਰਾਂ ਅਨੁਸਾਰ ਭਵਿੱਖਫਲ',
+            'section_citations' => 'ਸ਼ਾਸਤਰੀ ਸਰੋਤ ਅਤੇ ਹਵਾਲੇ',
+            'divisional_lagna' => 'ਲਗਨ',
+            'dosha_mangal' => 'ਮਾਂਗਲਿਕ ਦੋਸ਼',
+            'dosha_kaalsarp' => 'ਕਾਲਸਰਪ ਦੋਸ਼',
+            'dosha_pitra' => 'ਪਿੱਤਰ ਦੋਸ਼',
+            'dosha_severity_present' => 'ਮੌਜੂਦ',
+            'dosha_severity_cancelled' => 'ਨਿਵਾਰਿਤ',
+            'dosha_severity_mild' => 'ਹਲਕਾ',
+            'doshas_none_detected' => 'ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ ਕੋਈ ਪ੍ਰਮੁੱਖ ਦੋਸ਼ ਨਹੀਂ ਮਿਲਿਆ।',
+            'area_career' => 'ਕਰੀਅਰ ਅਤੇ ਕਾਰੋਬਾਰ',
+            'area_marriage' => 'ਵਿਆਹ ਅਤੇ ਸੰਬੰਧ',
+            'area_wealth' => 'ਧਨ ਅਤੇ ਪੈਸਾ',
+            'area_health' => 'ਸਿਹਤ ਅਤੇ ਤੇਜ',
+            'area_education' => 'ਸਿੱਖਿਆ ਅਤੇ ਗਿਆਨ',
+            'area_family' => 'ਪਰਿਵਾਰ ਅਤੇ ਘਰ',
+            'predictions_none' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਨਿੱਜੀ ਭਵਿੱਖਫਲ ਤਿਆਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ।',
+            'citations_none' => 'ਇਸ ਕੁੰਡਲੀ ਲਈ ਅਜੇ ਕੋਈ ਸ਼ਾਸਤਰੀ ਹਵਾਲਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',
+            'citations_intro' => 'ਇਸ ਰਿਪੋਰਟ ਦੀ ਹਰ ਵਿਆਖਿਆ ਕਿਸੇ ਨਾ ਕਿਸੇ ਸ਼ਾਸਤਰੀ ਗ੍ਰੰਥ ਉੱਤੇ ਆਧਾਰਿਤ ਹੈ। ਹੇਠਾਂ ਦਿੱਤੇ ਗਏ ਸਰੋਤਾਂ ਦੀ ਸੂਚੀ ਹੈ:',
+        ],
     ];
 
     /** House number 1..12 -> primary significations. */
@@ -1837,6 +2025,20 @@ final class KundliBrihad
             11 => 'লাভ, বন্ধু, আকাঙ্ক্ষা',
             12 => 'ব্যয়, মোক্ষ, বিদেশ',
         ],
+        'pa' => [
+            1 => 'ਆਤਮਾ, ਲਗਨ, ਸ਼ਖ਼ਸੀਅਤ',
+            2 => 'ਧਨ, ਪਰਿਵਾਰ, ਬੋਲੀ',
+            3 => 'ਭੈਣ-ਭਰਾ, ਹਿੰਮਤ, ਸੰਚਾਰ',
+            4 => 'ਮਾਤਾ, ਘਰ, ਸੁਖ',
+            5 => 'ਸੰਤਾਨ, ਸਿੱਖਿਆ, ਸਿਰਜਣਾ',
+            6 => 'ਵਿਰੋਧੀ, ਸਿਹਤ, ਸੇਵਾ',
+            7 => 'ਵਿਆਹ, ਭਾਈਵਾਲੀ, ਕਾਰੋਬਾਰ',
+            8 => 'ਉਮਰ, ਗੁਪਤ ਵਿਸ਼ੇ, ਬਦਲਾਅ',
+            9 => 'ਪਿਤਾ, ਭਾਗ, ਧਰਮ',
+            10 => 'ਕਰਮ, ਅਹੁਦਾ, ਕੰਮ',
+            11 => 'ਲਾਭ, ਦੋਸਤ, ਇੱਛਾਵਾਂ',
+            12 => 'ਖ਼ਰਚ, ਮੋਕਸ਼, ਵਿਦੇਸ਼',
+        ],
     ];
 
     /** Remedy category -> localized label. */
@@ -1903,6 +2105,13 @@ final class KundliBrihad
             'fast' => 'ব্রত',
             'gemstone' => 'রত্ন',
             'yantra' => 'যন্ত্র',
+        ],
+        'pa' => [
+            'mantra' => 'ਮੰਤਰ',
+            'donation' => 'ਦਾਨ',
+            'fast' => 'ਵਰਤ',
+            'gemstone' => 'ਰਤਨ',
+            'yantra' => 'ਯੰਤਰ',
         ],
     ];
 
@@ -2007,6 +2216,17 @@ final class KundliBrihad
             'Rahu' => 'জাগতিক আকাঙ্ক্ষা, বিদেশ, উচ্চাকাঙ্ক্ষা: একসঙ্গে বাড়ায় আর আড়াল করে।',
             'Ketu' => 'বৈরাগ্য, অধ্যাত্ম, পূর্বকর্ম: আসক্তি মুছে দেয়, অন্তর্দৃষ্টি দেয়।',
         ],
+        'pa' => [
+            'Sun' => 'ਆਤਮਾ, ਤੇਜ, ਅਧਿਕਾਰ, ਪਿਤਾ: ਆਤਮ-ਬੋਧ ਅਤੇ ਜੀਵਨ-ਸ਼ਕਤੀ ਦਾ ਪ੍ਰਤੀਨਿਧ।',
+            'Moon' => 'ਮਨ, ਭਾਵਨਾਵਾਂ, ਮਾਤਾ, ਲੋਕ: ਮਾਨਸਿਕ ਸੁਖ ਅਤੇ ਅੰਤਰ-ਗਿਆਨ ਦਾ ਸੁਆਮੀ।',
+            'Mars' => 'ਊਰਜਾ, ਹਿੰਮਤ, ਕਰਮ, ਭੈਣ-ਭਰਾ: ਪਹਿਲ ਅਤੇ ਸਰੀਰਕ ਬਲ ਨੂੰ ਚਲਾਉਂਦਾ ਹੈ।',
+            'Mercury' => 'ਬੁੱਧੀ, ਬੋਲੀ, ਸਿੱਖਣਾ, ਸੰਚਾਰ: ਵਿਸ਼ਲੇਸ਼ਣ ਦੀ ਸਮਰੱਥਾ ਨੂੰ ਘੜਦਾ ਹੈ।',
+            'Jupiter' => 'ਗਿਆਨ, ਭਾਗ, ਧਰਮ, ਅਧਿਆਪਕ ਅਤੇ ਵੱਡੇ-ਬਜ਼ੁਰਗ: ਵਿਸਥਾਰ, ਪਰਉਪਕਾਰ ਅਤੇ ਖ਼ੁਸ਼ਹਾਲੀ ਦਾ ਸੋਮਾ।',
+            'Venus' => 'ਪਿਆਰ, ਸੁੰਦਰਤਾ, ਸੁਖ, ਭਾਈਵਾਲੀ: ਸੁਹਜ-ਸੂਝ ਅਤੇ ਸੰਬੰਧਾਂ ਦਾ ਸੁਆਮੀ।',
+            'Saturn' => 'ਅਨੁਸ਼ਾਸਨ, ਉਮਰ, ਕਰਮ, ਔਕੜਾਂ: ਹੌਲੀ, ਬੱਝਵੇਂ ਅਤੇ ਟਿਕਾਊ ਸਬਕ।',
+            'Rahu' => 'ਦੁਨਿਆਵੀ ਇੱਛਾਵਾਂ, ਵਿਦੇਸ਼, ਉੱਚੀਆਂ ਇੱਛਾਵਾਂ: ਨਾਲੋ-ਨਾਲ ਵਧਾਉਂਦਾ ਵੀ ਹੈ ਅਤੇ ਲੁਕਾਉਂਦਾ ਵੀ ਹੈ।',
+            'Ketu' => 'ਵੈਰਾਗ, ਅਧਿਆਤਮ, ਪਿਛਲੇ ਕਰਮ: ਮੋਹ ਨੂੰ ਖ਼ਤਮ ਕਰਦਾ ਹੈ, ਅੰਦਰਲੀ ਸੂਝ ਦਿੰਦਾ ਹੈ।',
+        ],
     ];
 
     /** Brihad-specific CSS, appended after BASE_CSS. */
@@ -2016,18 +2236,18 @@ final class KundliBrihad
    26mm/16mm top/bottom) so that whichever Chromium honours, body content
    always stays inside the same safe box and never overlaps the header/footer
    bands. (The old 18/22mm BASE_CSS margin let content ride up into the
-   header.) Drop the in-body fixed footer + watermark too. */
+   header.) Drop the in-body fixed footer too. */
 @page { size: A4; margin: 26mm 0 16mm 0; }
 body > footer { display: none !important; }
-body::before { display: none !important; }
-/* Side gutters live on the body so the running header/footer can still bleed
-   to the page edges like the benchmark\'s page-number tab. */
+/* The watermark is painted before the content, so it stays behind text, charts and banners. */
+body::before { z-index: -1; }
+/* Side gutters live on the body so the running header/footer can still bleed to the page edges. */
 .section { padding-left: 14mm; padding-right: 14mm; }
 .cover { padding-left: 0; padding-right: 0; }
 
 /* ====================================================================
    LifeAstro design system — "Royal Purple + Gold" (premium/luxe). A
-   DISTINCT identity, deliberately NOT the benchmark\'s teal/orange look:
+   distinct identity:
    royal-purple primaries + gold accents + soft-lavender backgrounds, and a
    gold double-rule heading underline (not a slanted bar). The --as-* var
    names are kept only so the rest of the CSS need not change.
@@ -2060,8 +2280,7 @@ body::before { display: none !important; }
 body { color: var(--as-ink); font-size: 11.5pt; line-height: 1.8; }
 
 /* Section heading — purple title with a DISTINCT gold double-rule underline
-   (thick gold bar + thin purple hairline beneath) — a different signature
-   from the benchmark\'s slanted single bar. */
+   (thick gold bar + thin purple hairline beneath) — the report\'s signature heading. */
 .section > h2 {
   color: var(--as-teal); font-size: 21.6pt; font-weight: 700;
   border: none; padding: 0 0 2.5mm; margin: 0 0 5mm; position: relative;
@@ -2072,6 +2291,9 @@ body { color: var(--as-ink); font-size: 11.5pt; line-height: 1.8; }
   border-radius: 1mm;
   box-shadow: 0 2.4mm 0 -0.9mm var(--as-teal); /* thin purple hairline below the gold bar */
 }
+/* Brihad is ~300 pages: the shared heading padding would add ~5% and push table ends onto pages of their own. */
+h2, h3 { padding-top: 0; }
+.section > h2 { page-break-after: auto; }
 .section:nth-of-type(2n) > h2 { color: var(--as-dorange); }
 .section:nth-of-type(3n) > h2 { color: var(--as-blue); }
 
@@ -2087,6 +2309,8 @@ body { color: var(--as-ink); font-size: 11.5pt; line-height: 1.8; }
 }
 .section table tbody tr:nth-child(odd) td { background: var(--as-zebra); }
 .section table tbody tr:nth-child(even) td { background: #ffffff; }
+/* Ten columns of words: wider than the paper, they made Chrome shrink the whole report (en 92%, ml 91%). */
+.section.maitri-section table thead th, .section.maitri-section table tbody td { padding-left: 1.2mm; padding-right: 1.2mm; }
 /* Page-break hygiene: never split a row; keep header with its first rows;
    don\'t strand a heading at the page bottom. */
 .section table tr { page-break-inside: avoid; }
@@ -2106,8 +2330,8 @@ body { color: var(--as-ink); font-size: 11.5pt; line-height: 1.8; }
 /* Narrative-chapter section headings keep the same slanted-underline look but
    the per-rule sub-headings (h3) are colored + tight. */
 /* Each per-rule block (h3 + body) gets card-like breathing room so a page
-   holds a few rich blocks, not a wall of text — matches the benchmark\'s
-   ~230 w/pp feel. */
+   holds a few rich blocks, not a wall of text — about 230 words
+   a page. */
 .narrative-chapter h3 {
   color: var(--as-dorange); font-size: 13.5pt; font-weight: 700;
   margin: 9mm 0 3mm; page-break-after: avoid;
@@ -2127,17 +2351,17 @@ body { color: var(--as-ink); font-size: 11.5pt; line-height: 1.8; }
 
 /* Table of contents (विषय-सूची) — teal banner + dotted-leader rows with
    color-coded page numbers. */
-.toc-section { padding-top: 4mm; }
+.toc-section { padding-top: 4mm; page-break-after: always; }
 .toc-banner {
   background: var(--as-teal); color: #fff; font-size: 16pt; font-weight: 700;
   text-align: center; padding: 3mm; border-radius: 4mm; margin: 0 0 6mm;
 }
-.toc-row { display: flex; align-items: baseline; margin: 2.4mm 0; font-size: 12pt; }
+.toc-row { display: flex; align-items: baseline; margin: 1.8mm 0; font-size: 12pt; line-height: 1.5; }
 .toc-row .toc-title { color: #444; white-space: nowrap; }
 .toc-row .toc-dots { flex: 1 1 auto; border-bottom: 1px dotted #bbb; margin: 0 2mm 1mm; }
 .toc-row .toc-page { font-weight: 700; font-size: 13pt; }
 /* 2-level TOC: Part rows bold (level 1), section rows indented (level 2). */
-.toc-row.toc-part { margin: 4mm 0 1.5mm; }
+.toc-row.toc-part { margin: 3.2mm 0 1.2mm; page-break-after: avoid; }
 .toc-row.toc-part .toc-title { color: var(--as-teal); font-weight: 700; font-size: 12.5pt; }
 .toc-row.toc-sub { margin-left: 7mm; }
 .toc-row.toc-sub .toc-title { color: #555; }
@@ -2173,6 +2397,29 @@ h3.merged-sub {
 .graha-card .graha-pos { font-size: 9.5pt; color: var(--as-teal); margin-top: 0.5mm; }
 .graha-card .graha-nak { font-size: 9pt; color: #777; }
 
+/* A section\'s last few lines, rows or card never sit alone on a page: they take the piece before along. */
+.section > ul:last-child { page-break-before: avoid; page-break-inside: avoid; }
+.lalkitab-section > table:last-child { page-break-inside: avoid; }
+.section > p:last-child { widows: 5; }
+.section > p + p:last-child, .section > ul + p:last-child { page-break-before: avoid; }
+.section > div + div + div:last-child { page-break-before: avoid; }
+/* Part 1 opens with a banner, two charts and nine rows: closer rows keep that on one page. */
+.section.first table { margin: 2mm 0 0; }
+.section.first table thead th { padding-top: 2mm; padding-bottom: 2mm; line-height: 1.5; }
+.section.first table tbody td { padding-top: 1.9mm; padding-bottom: 1.9mm; line-height: 1.5; }
+/* The taller scripts pushed a varga table\'s last row, and the birth almanac, onto pages of their own. */
+:where(html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml)) .section .divisional-block tbody td,
+:where(html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml)) .section.short-section table tbody td,
+:where(html:lang(te), html:lang(ta), html:lang(kn), html:lang(ml)) .section.compact-section table tbody td {
+  padding-top: 2mm; padding-bottom: 2mm;
+}
+/* The page-locator markers that open a section take no height, so the contents do not move the pages. */
+.section > span:first-child, .section > span:first-child + span {
+  display: block; height: 2px; line-height: 2px; margin-bottom: -2px; overflow: visible;
+  white-space: nowrap; page-break-after: avoid;
+}
+.section > span:first-child + span { text-indent: 20px; }
+
 /* Rajyoga donut — pinned colors. */
 .rajyoga-power { text-align: center; margin: 6mm 0; }
 .rajyoga-power .rajyoga-pct {
@@ -2189,6 +2436,10 @@ h3.merged-sub {
    heading→chart, so this forced break no longer orphans empty pages. */
 .section { page-break-before: always; margin-top: 4mm; }
 .section.first { page-break-before: auto; }
+/* A section of a few lines shares its page with the next one. */
+.short-section + .section { page-break-before: auto; margin-top: 7mm; }
+.short-section + .section > h2 { page-break-after: avoid; }
+.short-section + .compact-section { page-break-inside: avoid; }
 .planet-block, .house-block {
   margin: 4mm 0; padding: 4mm 5mm; background: #fafafa;
   border-left: 3px solid var(--brand-primary); page-break-inside: avoid;
@@ -2197,8 +2448,8 @@ h3.merged-sub {
   color: var(--brand-secondary); font-size: 10pt; margin-bottom: 2mm;
 }
 /* Yoga blocks — each name becomes a numbered colored pill badge (rotating
-   palette like the benchmark). Counter drives the number. */
-/* Yoga blocks — a clean LifeAstro card (NOT the benchmark\'s garish rotating
+   palette). Counter drives the number. */
+/* Yoga blocks — a clean LifeAstro card (not a rotating
    pill): a numbered gold ✦ disc + maroon name on a cream card with a saffron
    left rule. Single, consistent, elegant. */
 .section.yogas-section { counter-reset: yoga; }
@@ -2329,7 +2580,15 @@ h3.merged-sub {
     {
         $c = Js::str($cat ?? '');
 
-        return self::REMEDY_CATEGORY_LABELS[$loc][$c] ?? $c;
+        $label = self::REMEDY_CATEGORY_LABELS[$loc][$c] ?? null;
+        if ($label !== null) {
+            return $label;
+        }
+
+        // The API translates categories except in English, where it sends its code ("graha_shanti").
+        return preg_match('/^[a-z]+(?:_[a-z]+)*$/D', $c) === 1
+            ? \chr(\ord($c[0]) - 32) . str_replace('_', ' ', substr($c, 1))
+            : $c;
     }
 
     private static function planetSummary(string $loc, mixed $name): string
@@ -2341,7 +2600,7 @@ h3.merged-sub {
 
     /**
      * Lord label of a house (a `Houses` row): the API's LordLocal when present (any non-en locale),
-     * else LordHI for hi/mr, the engine's native planet name for te/ta/kn/ml/gu/bn, else LordEN.
+     * else LordHI for hi/mr, the engine's native planet name for te/ta/kn/ml/gu/bn/pa, else LordEN.
      */
     public static function houseLordLabel(string $loc, mixed $h): string
     {
@@ -2437,7 +2696,7 @@ h3.merged-sub {
      */
     private static function mergeSections(?string $heading, string ...$pieces): string
     {
-        $present = array_values(array_filter($pieces, static fn (string $p): bool => !BrihadSections::isJsBlank($p)));
+        $present = array_values(array_filter($pieces, static fn (string $p): bool => !Js::isBlank($p)));
         if ($present === []) {
             return '';
         }
@@ -2482,7 +2741,7 @@ h3.merged-sub {
             }
             // Each later part is searched from the earliest place it can start; when one is
             // missing here it is missing for every later `<section` too.
-            $lead = BrihadSections::skipJsSpace($html, $q + 2);
+            $lead = Js::skipSpace($html, $q + 2);
             $h2 = strpos($html, '<h2>', $lead);
             $h2End = $h2 === false ? false : strpos($html, '</h2>', $h2 + 4);
             $end = $h2End === false ? false : strpos($html, '</section>', $h2End + 5);
@@ -2503,8 +2762,12 @@ h3.merged-sub {
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $b = Shared::resolveBranding($data['Branding'] ?? null, $branding);
+        $palette = BrihadSections::brihadPalette($data['Branding'] ?? null, $branding);
+        $chartAccent = isset($palette['primary'])
+            ? Colors::toHex($palette['primary'])
+            : Colors::printableColor($b['primaryColor'], Shared::DEFAULT_PRIMARY);
         $loc = self::pickLocale($data['Locale'] ?? null);
         $label = Shared::makeLabeler(self::LABELS, $loc);
         $esc = Shared::esc(...);
@@ -2581,7 +2844,7 @@ h3.merged-sub {
             $d1Rows,
             $label('chart_lagna'),
             $loc,
-            $b['primaryColor'],
+            $chartAccent,
             260,
         );
         $d9data = null;
@@ -2599,12 +2862,12 @@ h3.merged-sub {
                 Js::list($d9map['planets'] ?? null),
                 $label('chart_navamsa'),
                 $loc,
-                $b['primaryColor'],
+                $chartAccent,
                 260,
             );
         }
         $chartsHtml = $d1 !== '' || $d9 !== ''
-            ? '<div style="display:flex;justify-content:center;gap:6mm;flex-wrap:wrap;margin:6mm 0;">' . $d1 . $d9 . '</div>'
+            ? '<div style="display:flex;justify-content:center;gap:6mm;flex-wrap:wrap;margin:3mm 0;">' . $d1 . $d9 . '</div>'
             : '';
 
         $chartBlock = '<section class="section first">
@@ -2763,7 +3026,7 @@ h3.merged-sub {
                     $dplanets,
                     Js::str($d['varga'] ?? ''),
                     $loc,
-                    $b['primaryColor'],
+                    $chartAccent,
                     300,
                 );
                 $blocks[] = '<div class="divisional-block">
@@ -2918,7 +3181,7 @@ h3.merged-sub {
         // inside its opening tag; a Part with no following section is dropped.
         $pendingBanner = '';
         foreach ($layout as $html) {
-            if (BrihadSections::isJsBlank($html)) {
+            if (Js::isBlank($html)) {
                 continue;
             }
             if (str_starts_with($html, self::PART_SENTINEL)) {
@@ -2941,7 +3204,8 @@ h3.merged-sub {
             branding: $b,
             bodyHtml: implode("\n\n", $parts),
             lang: $loc,
-            extraCss: self::EXTRA_CSS,
+            extraCss: self::EXTRA_CSS . BrihadSections::brihadPaletteCss($palette)
+                . BrihadSections::brihadWatermarkCss($b, $palette),
             // The Brihad PDF draws its footer as a page-margin template (BrihadSections).
             pageFooter: false,
         );

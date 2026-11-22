@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LifeAstroApi\Pdf\Templates;
 
 use LifeAstroApi\Pdf\Branding;
+use LifeAstroApi\Pdf\Colors;
 use LifeAstroApi\Pdf\Js;
 use LifeAstroApi\Pdf\Locales;
 use LifeAstroApi\Pdf\Shared;
@@ -121,6 +122,18 @@ final class BrihadSections
         'মকর' => 9,
         'কুম্ভ' => 10,
         'মীন' => 11,
+        'ਮੇਖ' => 0,
+        'ਬ੍ਰਿਸ਼ਭ' => 1,
+        'ਮਿਥੁਨ' => 2,
+        'ਕਰਕ' => 3,
+        'ਸਿੰਘ' => 4,
+        'ਕੰਨਿਆ' => 5,
+        'ਤੁਲਾ' => 6,
+        'ਬ੍ਰਿਸ਼ਚਕ' => 7,
+        'ਧਨੂੰ' => 8,
+        'ਮਕਰ' => 9,
+        'ਕੁੰਭ' => 10,
+        'ਮੀਨ' => 11,
     ];
 
     private const PLANET_NAME_TO_EN = [
@@ -135,6 +148,11 @@ final class BrihadSections
         'शनि' => 'Saturn',
         'राहु' => 'Rahu',
         'केतु' => 'Ketu',
+        'मंगळ' => 'Mars',
+        'बृहस्पती' => 'Jupiter',
+        'शनी' => 'Saturn',
+        'राहू' => 'Rahu',
+        'केतू' => 'Ketu',
     ];
 
     private const TOC_PALETTE = [
@@ -161,14 +179,20 @@ final class BrihadSections
     public const TOC_MARKER_RE = '/⟦T([0-9]+)⟧/u';
 
     /** The non-ASCII characters of JS `\s`, UTF-8 encoded. */
-    private const JS_SPACES = [
-        "\u{A0}", "\u{1680}", "\u{2000}", "\u{2001}", "\u{2002}", "\u{2003}", "\u{2004}", "\u{2005}", "\u{2006}",
-        "\u{2007}", "\u{2008}", "\u{2009}", "\u{200A}", "\u{2028}", "\u{2029}", "\u{202F}", "\u{205F}", "\u{3000}",
-        "\u{FEFF}",
-    ];
-
     private const SECTION_OPEN = '<section class="section';
     private const PART_BANNER_OPEN = '<div class="part-banner"><h2 class="part-h2">';
+
+    /** The API translates these two in every language but English, where it sends the code. */
+    private const TEMPORAL_RELATIONS = [
+        'TempFriend' => 'Temporary friend',
+        'TempEnemy' => 'Temporary enemy',
+    ];
+
+    /**
+     * Brihad prints small text in the brand colour on tinted cards and white text on it, so it asks
+     * for more than 4.5:1 against white: that leaves 4.5:1 on the darkest tint.
+     */
+    private const BRIHAD_CONTRAST = 5.2;
 
     private function __construct()
     {
@@ -272,6 +296,123 @@ final class BrihadSections
         );
     }
 
+    // ── Brand palette ───────────────────────────────────────────────────────
+
+    /**
+     * The brand's colours as Brihad prints them, or null for the saffron design: `primary`
+     * (headings, banners, table heads, contents, header and footer text; null keeps saffron),
+     * `accent` (gold details) and `muted` (small text).
+     *
+     * The API puts its default colours into every report, so those are no brand: not in the
+     * report, and not when the caller passes that same pair on.
+     *
+     * @return array{primary: array{int, int, int}|null, accent: array{int, int, int},
+     *     muted: array{int, int, int}}|null
+     */
+    public static function brihadPalette(mixed $raw = null, ?Branding $override = null): ?array
+    {
+        $resolved = Shared::resolveBranding($raw, $override);
+        $callerPrimary = Colors::parseColor(Shared::firstNonEmpty($override?->primaryColor));
+        $callerSecondary = Colors::parseColor(Shared::firstNonEmpty($override?->secondaryColor));
+        $defaultPair = self::sameColor($callerPrimary, Shared::DEFAULT_PRIMARY)
+            && self::sameColor($callerSecondary, Shared::DEFAULT_SECONDARY);
+
+        $brand = static function (string $value, bool $fromCaller, string $fallback) use ($defaultPair): ?array {
+            $rgb = Colors::parseColor($value);
+            if ($rgb === null || ((!$fromCaller || $defaultPair) && self::sameColor($rgb, $fallback))) {
+                return null;
+            }
+
+            return Colors::darkenToContrast($rgb, self::BRIHAD_CONTRAST);
+        };
+        $primary = $brand($resolved['primaryColor'], $callerPrimary !== null, Shared::DEFAULT_PRIMARY);
+        $secondary = $brand($resolved['secondaryColor'], $callerSecondary !== null, Shared::DEFAULT_SECONDARY);
+        $accent = $secondary ?? $primary;
+        if ($accent === null) {
+            return null;
+        }
+
+        return ['primary' => $primary, 'accent' => $accent, 'muted' => $secondary ?? [0x66, 0x66, 0x66]];
+    }
+
+    /** @param array{int, int, int}|null $rgb */
+    private static function sameColor(?array $rgb, string $hex): bool
+    {
+        return $rgb !== null && Colors::toHex($rgb) === $hex;
+    }
+
+    /**
+     * The CSS that puts the palette over the saffron design; '' without one.
+     *
+     * @param array{primary: array{int, int, int}|null, accent: array{int, int, int},
+     *     muted: array{int, int, int}}|null $palette
+     */
+    public static function brihadPaletteCss(?array $palette): string
+    {
+        if ($palette === null) {
+            return '';
+        }
+        $a = Colors::toHex($palette['accent']);
+        $muted = Colors::toHex($palette['muted']);
+        $css = "
+:root {
+  --as-amber:{$a}; --as-olive:{$a}; --as-lamber:{$a}; --as-slate:{$a};
+  --brand-secondary:{$muted};
+}";
+        $primary = $palette['primary'];
+        if ($primary === null) {
+            return $css;
+        }
+        $p = Colors::toHex($primary);
+        $zebra = Colors::toHex(Colors::tintOnWhite($primary, 5));
+        $card = Colors::toHex(Colors::tintOnWhite($primary, 3));
+        $rule = Colors::toHex(Colors::tintOnWhite($primary, 25));
+
+        return $css . "
+:root {
+  --brand-primary:{$p};
+  --as-teal:{$p}; --as-green:{$p}; --as-dorange:{$p}; --as-blue:{$p}; --as-lteal:{$p};
+  --as-salmon:{$p}; --as-gold:{$p}; --as-tab:{$p};
+  --as-zebra:{$zebra}; --as-cardbg:{$card}; --as-ink:#1a1a1a;
+}
+.yoga-block .shloka, .prediction-block h3 { color: {$p}; }
+.prediction-block { background: {$card}; border-left-color: {$p}; }
+.mudda-guidance { background: {$zebra}; }
+.mudda-head { border-bottom-color: {$rule}; }
+h3.merged-sub { border-top-color: {$rule}; }
+.toc-row .toc-page { color: {$p} !important; }";
+    }
+
+    /**
+     * With a watermark, every light fill becomes see-through (the same colour on white paper), so
+     * the watermark behind the content still shows under rows and cards.
+     *
+     * @param array{watermarkText: string} $branding
+     * @param array{primary: array{int, int, int}|null, accent: array{int, int, int},
+     *     muted: array{int, int, int}}|null $palette
+     */
+    public static function brihadWatermarkCss(array $branding, ?array $palette): string
+    {
+        if ($branding['watermarkText'] === '') {
+            return '';
+        }
+        $brand = $palette['primary'] ?? null;
+        $fill = static fn (int $r, int $g, int $b): string => Colors::seeThrough([$r, $g, $b]);
+        $zebra = $brand !== null ? Colors::seeThrough(Colors::tintOnWhite($brand, 5)) : $fill(0xfc, 0xf3, 0xe3);
+        $card = $brand !== null ? Colors::seeThrough(Colors::tintOnWhite($brand, 3)) : $fill(0xff, 0xfa, 0xf0);
+
+        return '
+.section table tbody tr:nth-child(odd) td { background: ' . $zebra . '; }
+.section table tbody tr:nth-child(even) td, .graha-card { background: transparent; box-shadow: none; }
+.planet-block, .house-block, .remedy-block, .dasha-block.upcoming { background: ' . $fill(0xfa, 0xfa, 0xfa) . '; }
+.yoga-block, .mudda-period { background: ' . $card . '; }
+.mudda-guidance { background: ' . ($brand !== null ? $zebra : $fill(0xff, 0xf7, 0xe8)) . '; }
+.prediction-block { background: ' . ($brand !== null ? $card : $fill(0xf5, 0xf3, 0xff)) . '; }
+.dasha-block:not(.upcoming), .dosha-block.cancelled { background: ' . $fill(0xf0, 0xfd, 0xf4) . '; }
+.dosha-block:not(.cancelled):not(.mild) { background: ' . $fill(0xfe, 0xf2, 0xf2) . '; }
+.dosha-block.mild { background: ' . $fill(0xfe, 0xfc, 0xe8) . '; }';
+    }
+
     // ── Table of contents — 2-pass page resolution ──────────────────────────
 
     /**
@@ -361,14 +502,14 @@ final class BrihadSections
             return null;
         }
         $cls = substr($html, $clsStart, $q - $clsStart);
-        $i = self::skipJsSpace($html, $q + 2);
+        $i = Js::skipSpace($html, $q + 2);
         if (self::at($html, self::PART_BANNER_OPEN, $i)) {
             // The optional Part banner: its lazy body grows to each `</h2></div>` in turn until
             // whitespace + `<h2>` follows. (Without the banner, `<h2>` cannot match at `<div`.)
             $j = $i + \strlen(self::PART_BANNER_OPEN);
             $k = $j;
             while (($c = strpos($html, '</h2></div>', $k)) !== false) {
-                $t = self::skipJsSpace($html, $c + 11);
+                $t = Js::skipSpace($html, $c + 11);
                 if (self::at($html, '<h2>', $t)) {
                     $e = strpos($html, '</h2>', $t + 4);
 
@@ -404,46 +545,6 @@ final class BrihadSections
     }
 
     /**
-     * The byte offset after the run of JS `\s` whitespace that starts at `$i` (without a regex,
-     * so a long string never hits a PCRE limit).
-     *
-     * @internal Also used by {@see KundliBrihad}.
-     */
-    public static function skipJsSpace(string $s, int $i): int
-    {
-        $n = \strlen($s);
-        while ($i < $n) {
-            $c = $s[$i];
-            if ($c === ' ' || $c === "\n" || $c === "\t" || $c === "\r" || $c === "\x0B" || $c === "\f") {
-                $i++;
-                continue;
-            }
-            if (\ord($c) < 0xC2) {
-                break;
-            }
-            foreach (self::JS_SPACES as $space) {
-                if (self::at($s, $space, $i)) {
-                    $i += \strlen($space);
-                    continue 2;
-                }
-            }
-            break;
-        }
-
-        return $i;
-    }
-
-    /**
-     * JS `s.trim().length === 0`, without a regex (a PCRE trim of a long string can fail).
-     *
-     * @internal Also used by {@see KundliBrihad}.
-     */
-    public static function isJsBlank(string $s): bool
-    {
-        return self::skipJsSpace($s, 0) === \strlen($s);
-    }
-
-    /**
      * The table-of-contents section from measured entries. Part rows ("Part N: …" in any
      * locale) are bold level-1 rows; the rest are indented level-2 rows. Page numbers use a
      * rotating colour palette.
@@ -475,62 +576,58 @@ final class BrihadSections
 
     /**
      * Running header (a Chromium page-margin template): page number (left) + company wordmark
-     * (right).
+     * (right), in the brand's colours.
      *
-     * As in the Node.js SDK, the branding is read as the report's raw PascalCase `Branding`
-     * (`$data['Branding']`, or such an array with the caller's overrides merged in). A
-     * {@see Branding} object carries no PascalCase fields, so it gives the defaults, exactly as a
-     * camelCase branding does in Node.
-     *
-     * @param Branding|array<mixed>|null $branding
+     * @param mixed $report The report's own `Branding` (PascalCase), from its JSON.
+     * @param Branding|array<string, mixed>|null $override The caller's branding; a blank field is not set.
      */
-    public static function brihadHeaderTemplate(Branding|array|null $branding = null): string
+    public static function brihadHeaderTemplate(mixed $report = null, Branding|array|null $override = null): string
     {
-        $b = self::rawBranding($branding);
-        $company = Js::str(Js::or(Shared::esc($b['companyName']), 'LifeAstro'));
+        $caller = Branding::of($override);
+        $b = Shared::resolveBranding($report, $caller);
+        $company = Js::str(Js::or(Shared::escAttr($b['companyName']), 'LifeAstro'));
+        $palette = self::brihadPalette($report, $caller);
+        $primary = $palette['primary'] ?? null;
+        $ink = $primary !== null ? Colors::toHex($primary) : '#9e2b25';
+        $star = $palette !== null ? Colors::toHex($palette['accent']) : '#c25e10';
+        $rule = $primary !== null ? Colors::toHex(Colors::tintOnWhite($primary, 25)) : '#e3d9c0';
 
-        return '<div style="width:100%;font-family:' . Locales::INDIC_FONT_STACK_ATTR
+        return '<div style="width:100%;font-family:' . Locales::PRINT_MARGIN_FONT_STACK_ATTR
             . ';-webkit-print-color-adjust:exact;padding:8mm 14mm 0;">
-  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:0.35mm solid #e3d9c0;padding-bottom:2mm;">
-    <div style="color:#9e2b25;font-size:12px;font-weight:bold;letter-spacing:.5px;">
-      <span style="color:#c25e10;">✦</span>&nbsp;<span class="pageNumber"></span>
+  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:0.35mm solid ' . $rule
+            . ';padding-bottom:2mm;">
+    <div style="color:' . $ink . ';font-size:12px;font-weight:bold;letter-spacing:.5px;">
+      <span style="color:' . $star . ';">✦</span>&nbsp;<span class="pageNumber"></span>
     </div>
-    <div style="color:#9e2b25;font-weight:bold;font-size:13px;letter-spacing:.4px;">
-      <span style="color:#c25e10;">✦</span> ' . $company . '
+    <div style="color:' . $ink . ';font-weight:bold;font-size:13px;letter-spacing:.4px;">
+      <span style="color:' . $star . ';">✦</span> ' . $company . '
     </div>
   </div>
 </div>';
     }
 
     /**
-     * Running footer: star flourishes around the footer text. The branding is read like
-     * {@see self::brihadHeaderTemplate()}'s.
+     * Running footer: star flourishes around the footer text, in the brand's colours.
      *
-     * @param Branding|array<mixed>|null $branding
+     * @param mixed $report The report's own `Branding` (PascalCase), from its JSON.
+     * @param Branding|array<string, mixed>|null $override The caller's branding; a blank field is not set.
      */
-    public static function brihadFooterTemplate(Branding|array|null $branding = null): string
+    public static function brihadFooterTemplate(mixed $report = null, Branding|array|null $override = null): string
     {
-        $b = self::rawBranding($branding);
-        $txt = Js::str(Js::or(Shared::esc($b['footerText']), 'www.lifeastroapi.com'));
-        $star = '<span style="color:#c25e10;font-size:10px;">✦</span><span style="color:#9e2b25;font-size:7px;">✦</span>';
+        $caller = Branding::of($override);
+        $b = Shared::resolveBranding($report, $caller);
+        $txt = Js::str(Js::or(Shared::escAttr($b['footerText']), 'www.lifeastroapi.com'));
+        $palette = self::brihadPalette($report, $caller);
+        $primary = $palette['primary'] ?? null;
+        $ink = $primary !== null ? Colors::toHex($primary) : '#9e2b25';
+        $accent = $palette !== null ? Colors::toHex($palette['accent']) : '#c25e10';
+        $star = '<span style="color:' . $accent . ';font-size:10px;">✦</span>'
+            . '<span style="color:' . $ink . ';font-size:7px;">✦</span>';
 
-        return '<div style="width:100%;font-family:' . Locales::INDIC_FONT_STACK_ATTR . ';-webkit-print-color-adjust:exact;
-              text-align:center;font-size:9px;color:#9e2b25;padding-bottom:5mm;">
+        return '<div style="width:100%;font-family:' . Locales::PRINT_MARGIN_FONT_STACK_ATTR . ';-webkit-print-color-adjust:exact;
+              text-align:center;font-size:9px;color:' . $ink . ';padding-bottom:5mm;">
   ' . $star . '<span style="margin:0 5mm;letter-spacing:.3px;">' . $txt . '</span>' . $star . '
 </div>';
-    }
-
-    /**
-     * Node's `resolveBranding(branding as RawBranding)`: only PascalCase keys are read.
-     *
-     * @param Branding|array<mixed>|null $branding
-     *
-     * @return array{companyName: string, logoUrl: string, primaryColor: string, secondaryColor: string,
-     *     footerText: string, watermarkText: string}
-     */
-    private static function rawBranding(Branding|array|null $branding): array
-    {
-        return Shared::resolveBranding(\is_array($branding) ? $branding : null, null);
     }
 
     // ── Small helpers ───────────────────────────────────────────────────────
@@ -539,15 +636,6 @@ final class BrihadSections
     private static function yesNo(\Closure $label, mixed $v): string
     {
         return Shared::esc($label(Js::truthy($v) ? 'lk_present' : 'lk_absent'));
-    }
-
-    /** JS `(list ?? []).join(sep)` for a JSON array (not escaped). */
-    private static function join(mixed $list, string $sep): string
-    {
-        return implode($sep, array_map(
-            static fn (mixed $e): string => $e === null ? '' : Js::str($e),
-            Js::list($list),
-        ));
     }
 
     /** JS `(n ?? 0).toFixed(2)`. */
@@ -652,7 +740,7 @@ final class BrihadSections
             return '';
         }
 
-        return '<section class="section">
+        return '<section class="section short-section">
 <h2>' . Shared::esc($label('section_avakahada')) . '</h2>
 <table><tbody>' . $body . '</tbody></table>
 </section>';
@@ -675,7 +763,7 @@ final class BrihadSections
             return '';
         }
 
-        return '<section class="section">
+        return '<section class="section compact-section">
 <h2>' . Shared::esc($label('section_panchang')) . '</h2>
 <p>' . Shared::esc($label('panchang_intro')) . '</p>
 <table><tbody>' . $body . '</tbody></table>
@@ -782,9 +870,8 @@ final class BrihadSections
             . Shared::esc($c['star_lord'] ?? null) . '</td><td>' . Shared::esc($c['sub_lord'] ?? null) . '</td><td>'
             . Shared::esc($c['sub_sub_lord'] ?? null) . '</td></tr>');
         $sigRows = self::rows($m['planet_significators'] ?? null, static fn (array $s): string => '<tr><td>'
-            . Shared::esc($s['key'] ?? null) . '</td><td>' . self::join($s['values'] ?? null, ', ') . '</td></tr>');
-        $rp = $m['ruling_planets'] ?? null;
-        $rp = \is_array($rp) ? $rp : [];
+            . Shared::esc($s['key'] ?? null) . '</td><td>' . Shared::esc(Shared::listText($s['values'] ?? null)) . '</td></tr>');
+        $rp = Js::indexable($m['ruling_planets'] ?? null);
         $rpRows = implode("\n", array_map(
             static fn (string $key): string => '<tr><td><strong>' . Shared::esc(Js::or($label('kp_rp_' . $key), $key))
                 . '</strong></td><td>' . Shared::esc($rp[$key] ?? null) . '</td></tr>',
@@ -853,7 +940,7 @@ final class BrihadSections
         }
         $bodyHtml = Js::truthy($m['body'] ?? null) ? '<p>' . Shared::escBody($m['body'], $locale) . '</p>' : '';
 
-        return '<section class="section">
+        return '<section class="section' . ($bodyHtml === '' ? ' short-section' : '') . '">
 <h2>' . Shared::esc($label('section_ishta')) . '</h2>
 <p>' . Shared::esc($label('ishta_intro')) . '</p>
 <p><strong>' . Shared::esc($label('ishta_deity')) . ':</strong> ' . Shared::esc($m['deity']) . '<br>
@@ -884,7 +971,12 @@ final class BrihadSections
                 $rel = \is_array($rel) ? $rel : [];
 
                 return '<tr><td><strong>' . Shared::esc($r['planet'] ?? null) . '</strong></td>' . implode('', array_map(
-                    static fn (mixed $o): string => '<td>' . Shared::esc($rel[Js::str($o)] ?? null) . '</td>',
+                    static function (mixed $o) use ($rel): string {
+                        $v = $rel[Js::str($o)] ?? null;
+                        $words = $v === null ? null : (self::TEMPORAL_RELATIONS[Js::str($v)] ?? $v);
+
+                        return '<td>' . Shared::esc($words) . '</td>';
+                    },
                     $order,
                 )) . '</tr>';
             });
@@ -892,7 +984,7 @@ final class BrihadSections
             return '<table><thead>' . $head . '</thead><tbody>' . $body . '</tbody></table>';
         };
 
-        return '<section class="section">
+        return '<section class="section maitri-section">
 <h2>' . Shared::esc($label('section_maitri')) . '</h2>
 <p>' . Shared::esc($label('maitri_intro')) . '</p>
 <h3>' . Shared::esc($label('maitri_naisargik')) . '</h3>' . $tbl($m['naisargik'] ?? null) . '
@@ -947,7 +1039,7 @@ final class BrihadSections
                 . self::table([$label('lalkitab_rin'), $label('lalkitab_status')], [$rinRows])
             : '';
 
-        return '<section class="section">
+        return '<section class="section lalkitab-section">
 <h2>' . Shared::esc($label('section_lalkitab')) . '</h2>
 <p>' . Shared::esc($label('lalkitab_intro')) . '</p>
 ' . $planetsHtml . '
@@ -1132,13 +1224,15 @@ final class BrihadSections
                 . self::table([$label('planet'), $label('rajyoga_from'), $label('rajyoga_to')], [$skRows])
             : '';
 
-        return '<section class="section">
+        $short = \count(Js::list($r['swarnim_kaal'] ?? null)) <= 2;
+
+        return '<section class="section' . ($short ? ' short-section' : '') . '">
 <h2>' . Shared::esc($label('section_rajyoga')) . '</h2>
 <div class="rajyoga-power">
 <div class="rajyoga-pct">' . Shared::esc($r['percent'] ?? null) . '%</div>
 <div class="rajyoga-label">' . Shared::esc($label('rajyoga_strength')) . '</div>
 </div>
-<p>' . Shared::esc($label('rajyoga_planets')) . ': ' . self::join($r['planets'] ?? null, ', ') . '</p>
+<p>' . Shared::esc($label('rajyoga_planets')) . ': ' . Shared::esc(Shared::listText($r['planets'] ?? null)) . '</p>
 ' . $skHtml . '
 </section>';
     }

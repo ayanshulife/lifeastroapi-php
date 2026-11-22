@@ -9,9 +9,8 @@ namespace LifeAstroApi;
  * planet moments, transit, milan, muhurta, chart, prashna, numerology, dasha, varshaphal,
  * ashtakavarga, Lal Kitab, horoscope, reports, narrative, remedies).
  *
- * - Complete: `en`, `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`. Names, terms and prose all
+ * - Complete: `en`, `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`, `pa`. Names, terms and prose all
  *   come back in the language.
- * - Partial: `pa`. Names and terms come back in the language; longer prose is still English.
  *
  * Ids, dates, numbers and explicit `*_en` / `*_hi` fields stay the same in every language.
  * Western, tarot, geo and meta methods answer in English.
@@ -33,10 +32,10 @@ enum Lang: string
 
     /**
      * Whether prose (readings, descriptions) comes back in this language too, not only names
-     * and terms. True for every language except Punjabi (`pa`).
+     * and terms. True for every language the API has today.
      */
     public function isComplete(): bool
     {
-        return $this !== self::Pa;
+        return true;
     }
 }

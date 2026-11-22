@@ -225,6 +225,10 @@ final class ParamsTest extends TestCase
         $client->chart->planets(...self::BIRTH, ayanamsa: 'raman', houseSystem: 'whole-sign');
         self::assertSame('raman', $t->lastQuery()['ayanamsa']);
         self::assertSame('whole-sign', $t->lastQuery()['house_system']);
+        // The published value: saved settings are read back with HouseSystem::from().
+        $client->chart->planets(...self::BIRTH, houseSystem: HouseSystem::WholeSign);
+        self::assertSame('whole-sign', $t->lastQuery()['house_system']);
+        self::assertSame(HouseSystem::WholeSign, HouseSystem::from('whole-sign'));
     }
 
     public function testFillsTodaysDateForAMomentMethod(): void

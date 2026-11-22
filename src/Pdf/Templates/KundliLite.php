@@ -170,6 +170,23 @@ final class KundliLite
             'house' => 'ভাব',
             'upsell' => 'যোগ, দশা ও প্রতিকারসহ বিস্তারিত বিশ্লেষণের জন্য বিস্তারিত কুণ্ডলী বা বৃহৎ কুণ্ডলী রিপোর্ট নিন।',
         ],
+        'pa' => [
+            'title_lite' => 'ਜਨਮ ਕੁੰਡਲੀ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'section_ascendant' => 'ਲਗਨ',
+            'section_planets' => 'ਗ੍ਰਹਿ ਸਥਿਤੀ',
+            'ascendant' => 'ਲਗਨ',
+            'nakshatra' => 'ਨਛੱਤਰ',
+            'pada' => 'ਪਦ',
+            'lord' => 'ਸੁਆਮੀ',
+            'planet' => 'ਗ੍ਰਹਿ',
+            'sign' => 'ਰਾਸ਼ੀ',
+            'degree' => 'ਅੰਸ਼',
+            'house' => 'ਭਾਵ',
+            'upsell' => 'ਯੋਗ, ਦਸ਼ਾ ਅਤੇ ਉਪਾਵਾਂ ਸਮੇਤ ਵਿਸਤ੍ਰਿਤ ਵਿਸ਼ਲੇਸ਼ਣ ਲਈ ਵਿਸਤ੍ਰਿਤ ਕੁੰਡਲੀ ਜਾਂ ਬ੍ਰਿਹਤ ਕੁੰਡਲੀ ਰਿਪੋਰਟ ਲਓ।',
+        ],
     ];
 
     private const EXTRA_CSS = '
@@ -203,7 +220,7 @@ final class KundliLite
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $b = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $locale = Js::str(Js::or($data['Locale'] ?? null, 'en'));
         $label = Shared::makeLabeler(self::LABELS, $locale);

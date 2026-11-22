@@ -16,10 +16,10 @@ final class Locales
     public const DEVANAGARI_LOCALES = ['hi', 'mr'];
 
     /** Own-script (non-Devanagari) locales with their own label tables. */
-    public const SOUTH_LOCALES = ['te', 'ta', 'kn', 'ml', 'gu', 'bn'];
+    public const SOUTH_LOCALES = ['te', 'ta', 'kn', 'ml', 'gu', 'bn', 'pa'];
 
     /** Every Indic locale the PDF templates carry labels for. */
-    public const INDIC_LOCALES = ['hi', 'mr', 'te', 'ta', 'kn', 'ml', 'gu', 'bn'];
+    public const INDIC_LOCALES = ['hi', 'mr', 'te', 'ta', 'kn', 'ml', 'gu', 'bn', 'pa'];
 
     /** Font stack with every Indic script the API can emit. */
     public const INDIC_FONT_STACK = "'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', "
@@ -32,10 +32,18 @@ final class Locales
         . 'Noto Sans Malayalam, sans-serif';
 
     /**
+     * For the running header and footer, where Chrome's generic sans-serif prints Latin text in a
+     * serif face.
+     */
+    public const PRINT_MARGIN_FONT_STACK_ATTR = 'Noto Sans, Noto Sans Devanagari, Noto Sans Telugu, '
+        . 'Noto Sans Tamil, Noto Sans Kannada, Noto Sans Bengali, Noto Sans Gujarati, Noto Sans Gurmukhi, '
+        . 'Noto Sans Malayalam, Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif';
+
+    /**
      * A Brihad Part heading ("Part 1: ...", "भाग 1: ...", ...): the prefix followed by whitespace or
      * a digit (JS `\b` never matches after an Indic letter).
      */
-    public const PART_PREFIX_RE = '/^(part|भाग|భాగం|பகுதி|ಭಾಗ|ഭാഗം|ભાગ|ভাগ)[\s0-9]/ui';
+    public const PART_PREFIX_RE = '/^(part|भाग|భాగం|பகுதி|ಭಾಗ|ഭാഗം|ભાગ|ভাগ|ਭਾਗ)[' . Js::SPACE . '0-9]/ui';
 
     public const PLANET_NAMES = [
         'te' => [
@@ -110,6 +118,18 @@ final class Locales
             'Ketu' => 'কেতু',
             'Lagna' => 'লগ্ন',
         ],
+        'pa' => [
+            'Sun' => 'ਸੂਰਜ',
+            'Moon' => 'ਚੰਦਰਮਾ',
+            'Mars' => 'ਮੰਗਲ',
+            'Mercury' => 'ਬੁੱਧ',
+            'Jupiter' => 'ਬ੍ਰਹਿਸਪਤੀ',
+            'Venus' => 'ਸ਼ੁੱਕਰ',
+            'Saturn' => 'ਸ਼ਨੀ',
+            'Rahu' => 'ਰਾਹੂ',
+            'Ketu' => 'ਕੇਤੂ',
+            'Lagna' => 'ਲਗਨ',
+        ],
     ];
 
     public const YOGINI_NAMES = [
@@ -172,6 +192,16 @@ final class Locales
             'Ulka' => 'উল্কা',
             'Siddha' => 'সিদ্ধা',
             'Sankata' => 'সঙ্কটা',
+        ],
+        'pa' => [
+            'Mangala' => 'ਮੰਗਲਾ',
+            'Pingala' => 'ਪਿੰਗਲਾ',
+            'Dhanya' => 'ਧਾਨਯਾ',
+            'Bhramari' => 'ਭ੍ਰਮਰੀ',
+            'Bhadrika' => 'ਭਦ੍ਰਿਕਾ',
+            'Ulka' => 'ਉਲਕਾ',
+            'Siddha' => 'ਸਿੱਧਾ',
+            'Sankata' => 'ਸੰਕਟਾ',
         ],
     ];
 
@@ -260,6 +290,20 @@ final class Locales
             'কুম্ভ',
             'মীন',
         ],
+        'pa' => [
+            'ਮੇਖ',
+            'ਬ੍ਰਿਸ਼ਭ',
+            'ਮਿਥੁਨ',
+            'ਕਰਕ',
+            'ਸਿੰਘ',
+            'ਕੰਨਿਆ',
+            'ਤੁਲਾ',
+            'ਬ੍ਰਿਸ਼ਚਕ',
+            'ਧਨੂੰ',
+            'ਮਕਰ',
+            'ਕੁੰਭ',
+            'ਮੀਨ',
+        ],
     ];
 
     private const WEEKDAYS_EN = [
@@ -327,6 +371,15 @@ final class Locales
             'শুক্রবার',
             'শনিবার',
         ],
+        'pa' => [
+            'ਐਤਵਾਰ',
+            'ਸੋਮਵਾਰ',
+            'ਮੰਗਲਵਾਰ',
+            'ਬੁੱਧਵਾਰ',
+            'ਵੀਰਵਾਰ',
+            'ਸ਼ੁੱਕਰਵਾਰ',
+            'ਸ਼ਨੀਵਾਰ',
+        ],
     ];
 
     public const TOC_HEADING = [
@@ -339,6 +392,7 @@ final class Locales
         'ml' => 'ഉള്ളടക്കം',
         'gu' => 'અનુક્રમણિકા',
         'bn' => 'সূচিপত্র',
+        'pa' => 'ਵਿਸ਼ਾ-ਸੂਚੀ',
     ];
 
     private function __construct()
@@ -360,7 +414,7 @@ final class Locales
         return $locale !== null && $locale !== '' && \in_array($locale, self::INDIC_LOCALES, true);
     }
 
-    /** Every localized sign name (te/ta/kn/ml/gu/bn) -> 0-based sign index. */
+    /** Every localized sign name (te/ta/kn/ml/gu/bn/pa) -> 0-based sign index. */
     public static function southSignIndex(string $name): ?int
     {
         foreach (self::RASHI_NAMES as $names) {
@@ -373,7 +427,7 @@ final class Locales
         return null;
     }
 
-    /** Map a te/ta/kn/ml/gu/bn planet name back to its English key ('' if unknown). */
+    /** Map a te/ta/kn/ml/gu/bn/pa planet name back to its English key ('' if unknown). */
     public static function southPlanetToEn(?string $name): string
     {
         if ($name === null || $name === '') {
@@ -392,7 +446,7 @@ final class Locales
         return $found;
     }
 
-    /** Localize an English planet / Yogini lord key for te/ta/kn/ml/gu/bn; others pass through. */
+    /** Localize an English planet / Yogini lord key for te/ta/kn/ml/gu/bn/pa; others pass through. */
     public static function localizeLord(?string $locale, ?string $english): string
     {
         $en = $english ?? '';
@@ -403,7 +457,7 @@ final class Locales
         return self::PLANET_NAMES[$locale][$en] ?? self::YOGINI_NAMES[$locale][$en] ?? $en;
     }
 
-    /** Localize an English weekday name for te/ta/kn/ml/gu/bn; others pass through. */
+    /** Localize an English weekday name for te/ta/kn/ml/gu/bn/pa; others pass through. */
     public static function localizeWeekday(?string $locale, ?string $english): string
     {
         $en = $english ?? '';
@@ -418,7 +472,7 @@ final class Locales
 
     /**
      * The lord label a template shows: the API's Devanagari field for hi/mr, the engine's native
-     * name for te/ta/kn/ml/gu/bn, else the English key.
+     * name for te/ta/kn/ml/gu/bn/pa, else the English key.
      */
     public static function lordLabel(?string $locale, ?string $english, ?string $hindi = null): string
     {

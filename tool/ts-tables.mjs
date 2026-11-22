@@ -11,11 +11,14 @@
 // Objects become arrays with string keys (numeric-looking keys become int keys,
 // which is what PHP does with them anyway), arrays become lists, strings are
 // single-quoted with `\` and `'` escaped. A RegExp prints as a preg pattern
-// string ('/.../u').
+// string ('/.../u'). A sentence function prints as its text with `{0}`, `{1}`, ...
+// for its arguments (the PHP fills them with strtr).
+//
+// The Node repo is only read and nothing is written: the bundle is built and loaded in memory.
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE_SDK = resolve(process.env.LIFEASTRO_NODE_SDK ?? join(ROOT, "..", "lifeastroapi-node"));
@@ -33,17 +36,21 @@ const pairs = names.map((n) => {
   return { ts, php: php ?? ts };
 });
 
-const tmpDir = join(ROOT, "build", "ts-tables");
-mkdirSync(tmpDir, { recursive: true });
-const entry = join(dirname(src), `.__tables_${process.pid}.ts`);
-writeFileSync(entry, readFileSync(src, "utf8") + `\nexport const __tables = { ${pairs.map((p) => p.ts).join(", ")} };\n`);
-const out = join(tmpDir, `t${process.pid}.mjs`);
-try {
-  await esbuild.build({ entryPoints: [entry], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error" });
-} finally {
-  rmSync(entry, { force: true });
-}
-const mod = await import(pathToFileURL(out).href);
+const built = await esbuild.build({
+  stdin: {
+    contents: readFileSync(src, "utf8") + `\nexport const __tables = { ${pairs.map((p) => p.ts).join(", ")} };\n`,
+    resolveDir: dirname(src),
+    sourcefile: src,
+    loader: "ts",
+  },
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  write: false,
+  logLevel: "error",
+});
+const code = Buffer.from(built.outputFiles[0].text).toString("base64");
+const mod = await import(`data:text/javascript;base64,${code}`);
 
 const str = (s) => "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
 function lit(v, indent = "    ") {
@@ -52,6 +59,7 @@ function lit(v, indent = "    ") {
   if (typeof v === "string") return str(v);
   if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(v);
   if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "function") return str(v(...Array.from({ length: v.length }, (_, i) => `{${i}}`)));
   if (v instanceof RegExp) return str(`/${v.source.replace(/\//g, "\\/")}/u${v.flags.includes("i") ? "i" : ""}`);
   if (Array.isArray(v)) {
     if (v.length === 0) return "[]";

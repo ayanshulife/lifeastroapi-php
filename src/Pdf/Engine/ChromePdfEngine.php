@@ -23,6 +23,8 @@ namespace LifeAstroApi\Pdf\Engine;
  *
  * On Debian / Ubuntu: `apt install chromium fonts-noto-core` (the Noto fonts cover every Indic
  * script the reports use).
+ *
+ * An engine belongs to the process that launched it: after a fork, the child launches its own.
  */
 final class ChromePdfEngine implements PdfEngine
 {
@@ -40,17 +42,35 @@ final class ChromePdfEngine implements PdfEngine
 })()
 JS;
 
+    /** Enough for stopping one browser and removing its profile after a fatal error. */
+    private const CLEAN_UP_SECONDS = 10;
+
+    /** PHP errors after which no destructor runs. */
+    private const FATAL = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
+
+    /**
+     * The browsers this process started and has not cleaned up yet, by profile directory: the
+     * process and the PID of the PHP process that started it. Also while launch() or close() runs.
+     *
+     * @var array<string, array{mixed, int}>
+     */
+    private static array $running = [];
+
+    private static bool $cleanupRegistered = false;
+
     private int $nextId = 0;
 
     private bool $closed = false;
+
+    private readonly int $ownerPid;
 
     /** @param resource|null $process */
     private function __construct(
         private readonly WebSocketClient $ws,
         private $process = null,
         private readonly ?string $userDataDir = null,
-        private readonly ?string $logFile = null,
     ) {
+        $this->ownerPid = (int) getmypid();
     }
 
     /**
@@ -74,9 +94,13 @@ JS;
         $exe = $executablePath ?? self::findChromeExecutable();
         if ($exe === null) {
             throw new PdfException(
-                'LifeAstro PDF: no Chrome, Chromium or Edge found. Install one (Debian/Ubuntu: '
-                . '`apt install chromium fonts-noto-core`), pass executablePath:, or set CHROME_PATH. '
-                . 'Without a browser on the server, use GotenbergPdfEngine.'
+                'LifeAstro PDF: no Chrome, Chromium or Edge found. ' . self::installHint()
+            );
+        }
+        if (!\function_exists('proc_open')) {
+            throw new PdfException(
+                'LifeAstro PDF: proc_open is disabled in this PHP, so no browser can be started. '
+                . 'Use GotenbergPdfEngine, or ChromePdfEngine::connect() to a browser that is already running.'
             );
         }
         $noSandbox ??= \function_exists('posix_geteuid') && posix_geteuid() === 0;
@@ -85,7 +109,8 @@ JS;
         if (!@mkdir($dir, 0700, true)) {
             throw new PdfException("Cannot create a browser profile directory in {$dir}");
         }
-        $log = $dir . '.log';
+        // Inside the profile, so whatever removes the profile removes the log with it.
+        $log = $dir . \DIRECTORY_SEPARATOR . 'browser.log';
         $command = [
             $exe,
             '--headless=new',
@@ -111,42 +136,95 @@ JS;
         $process = @proc_open($command, $io, $pipes);
         if (!\is_resource($process)) {
             self::removeDir($dir);
-            throw new PdfException("Cannot start the browser: {$exe}");
+            throw new PdfException("Cannot start the browser {$exe}. " . self::installHint());
         }
 
-        $deadline = microtime(true) + $timeout;
-        $url = null;
-        while (true) {
-            $text = (string) @file_get_contents($log);
-            if (preg_match('#DevTools listening on (ws://\S+)#', $text, $m) === 1) {
-                $url = $m[1];
-                break;
-            }
-            $status = proc_get_status($process);
-            if (!$status['running'] || microtime(true) > $deadline) {
-                proc_terminate($process, 9);
-                proc_close($process);
-                self::removeDir($dir);
-                @unlink($log);
-                throw new PdfException(
-                    ($status['running'] ? 'The browser did not start in time' : 'The browser exited')
-                    . ': ' . substr($text, 0, 2000)
-                );
-            }
-            usleep(50_000);
+        // From here on, a fatal error finds the browser in this list.
+        self::$running[$dir] = [$process, (int) getmypid()];
+        if (!self::$cleanupRegistered) {
+            self::$cleanupRegistered = true;
+            register_shutdown_function(self::stopAfterFatalError(...));
         }
-
+        $started = false;
         try {
+            $deadline = microtime(true) + $timeout;
+            while (true) {
+                $text = (string) @file_get_contents($log);
+                if (preg_match('#DevTools listening on (ws://\S+)#', $text, $m) === 1) {
+                    $url = $m[1];
+                    break;
+                }
+                $status = proc_get_status($process);
+                if (!$status['running'] || microtime(true) > $deadline) {
+                    throw new PdfException(
+                        $status['running']
+                            ? "The browser {$exe} did not start in {$timeout} seconds: " . substr($text, 0, 2000)
+                            : "The browser {$exe} exited: " . substr($text, 0, 2000) . ' ' . self::installHint()
+                    );
+                }
+                usleep(50_000);
+            }
             $ws = WebSocketClient::connect($url, max(1.0, $deadline - microtime(true)));
-        } catch (PdfException $e) {
-            proc_terminate($process, 9);
-            proc_close($process);
-            self::removeDir($dir);
-            @unlink($log);
-            throw $e;
-        }
 
-        return new self($ws, $process, $dir, $log);
+            $engine = new self($ws, $process, $dir);
+            $started = true;
+
+            return $engine;
+        } finally {
+            // Also when a signal handler's exception ends the wait.
+            if (!$started) {
+                self::uninterrupted(static function () use ($process, $dir): void {
+                    self::stop($process);
+                    self::removeDir($dir, settle: true);
+                    unset(self::$running[$dir]);
+                });
+            }
+        }
+    }
+
+    /**
+     * A fatal error (max_execution_time, memory_limit) skips destructors and `finally`, which
+     * would leave the browser and its profile behind. The browsers are stopped, not asked over
+     * DevTools: an answer can take longer than PHP allows here (two seconds after the time limit).
+     */
+    private static function stopAfterFatalError(): void
+    {
+        $error = error_get_last();
+        if ($error === null || ($error['type'] & self::FATAL) === 0) {
+            return;
+        }
+        self::uninterrupted(static function (): void {
+            foreach (self::$running as $dir => [$process, $owner]) {
+                if ($owner !== (int) getmypid()) {
+                    continue;
+                }
+                // The app's limit still holds for its own shutdown functions: restarted, never
+                // shortened, and none stays none.
+                $limit = (int) ini_get('max_execution_time');
+                if ($limit > 0 && \function_exists('set_time_limit')) {
+                    set_time_limit(max(self::CLEAN_UP_SECONDS, $limit));
+                }
+                if (\is_resource($process)) {
+                    self::stop($process);
+                }
+                self::removeDir($dir, settle: true);
+                unset(self::$running[$dir]);
+            }
+        });
+    }
+
+    private static function installHint(): string
+    {
+        $install = match (\PHP_OS_FAMILY) {
+            'Darwin' => 'Install Google Chrome, Chromium or Microsoft Edge in /Applications '
+                . '(`brew install --cask google-chrome`)',
+            'Windows' => 'Install Google Chrome or Microsoft Edge (`winget install Google.Chrome`)',
+            default => 'Install Chromium, Google Chrome or Microsoft Edge and the Noto fonts '
+                . '(Debian/Ubuntu: `apt install chromium fonts-noto-core`)',
+        };
+
+        return $install . ', pass executablePath: or set CHROME_PATH. '
+            . 'Without a browser on the server, use GotenbergPdfEngine.';
     }
 
     /**
@@ -166,7 +244,7 @@ JS;
     {
         foreach (['LIFEASTRO_CHROME', 'CHROME_PATH', 'PUPPETEER_EXECUTABLE_PATH'] as $name) {
             $value = getenv($name);
-            if (\is_string($value) && $value !== '' && is_file($value)) {
+            if (\is_string($value) && $value !== '' && @is_file($value)) {
                 return $value;
             }
         }
@@ -205,7 +283,8 @@ JS;
             $candidates[] = '/snap/bin/chromium';
         }
         foreach ($candidates as $candidate) {
-            if (is_file($candidate)) {
+            // @: open_basedir turns a probe outside the allowed paths into a warning.
+            if (@is_file($candidate)) {
                 return $candidate;
             }
         }
@@ -216,6 +295,7 @@ JS;
     public function htmlToPdf(string $html, ?PdfOptions $options = null): string
     {
         $options ??= new PdfOptions();
+        $html = PrintCss::apply($html, $options);
         [$width, $height] = $options->paperInches();
         $margin = $options->marginInches();
         $params = [
@@ -272,35 +352,103 @@ JS;
 
     public function close(): void
     {
+        self::uninterrupted($this->shutDown(...));
+    }
+
+    private function shutDown(): void
+    {
         if ($this->closed) {
             return;
         }
         $this->closed = true;
+        if ($this->ownerPid !== (int) getmypid()) {
+            // A forked child has a copy of the engine: the browser and profile are the parent's.
+            return;
+        }
+        // Time for the browser to exit by itself and take its helpers along.
+        $grace = 5.0;
         if (\is_resource($this->process)) {
             try {
                 $this->send('Browser.close', [], null, 5.0);
             } catch (PdfException) {
                 // The browser is gone already, or did not answer: it is stopped below.
+                $grace = 0.0;
             }
         }
         $this->ws->close();
+        $forced = false;
         if (\is_resource($this->process)) {
-            $deadline = microtime(true) + 5.0;
+            $deadline = microtime(true) + $grace;
             while (proc_get_status($this->process)['running'] && microtime(true) < $deadline) {
                 usleep(50_000);
             }
-            if (proc_get_status($this->process)['running']) {
-                proc_terminate($this->process, 9);
+            $forced = proc_get_status($this->process)['running'];
+            if ($forced) {
+                self::stop($this->process);
+            } else {
+                proc_close($this->process);
             }
-            proc_close($this->process);
             $this->process = null;
         }
         if ($this->userDataDir !== null) {
-            self::removeDir($this->userDataDir);
+            self::removeDir($this->userDataDir, settle: $forced);
+            unset(self::$running[$this->userDataDir]);
         }
-        if ($this->logFile !== null) {
-            @unlink($this->logFile);
+    }
+
+    /**
+     * `$work` with asynchronous signal handlers held back until it is done: a handler that throws
+     * (a queue worker's timeout, for one) must not cut the clean-up short and leave a browser or a
+     * profile behind. The handlers run right afterwards.
+     *
+     * @param \Closure(): void $work
+     */
+    private static function uninterrupted(\Closure $work): void
+    {
+        $held = \function_exists('pcntl_async_signals') && pcntl_async_signals();
+        if ($held) {
+            pcntl_async_signals(false);
         }
+        try {
+            $work();
+        } finally {
+            if ($held) {
+                pcntl_async_signals(true);
+                pcntl_signal_dispatch();
+            }
+        }
+    }
+
+    /**
+     * Stop a browser that was not asked to close over DevTools: SIGTERM lets it take its helper
+     * processes along, SIGKILL after two seconds.
+     *
+     * @param resource $process
+     */
+    private static function stop($process): void
+    {
+        if (proc_get_status($process)['running']) {
+            proc_terminate($process);
+            // Not after it exited: the PID may be another process's by then.
+            if (!self::exitsWithin($process, 2.0)) {
+                proc_terminate($process, 9);
+            }
+        }
+        proc_close($process);
+    }
+
+    /** @param resource $process */
+    private static function exitsWithin($process, float $seconds): bool
+    {
+        $deadline = microtime(true) + $seconds;
+        while (microtime(true) < $deadline) {
+            usleep(20_000);
+            if (!proc_get_status($process)['running']) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function __destruct()
@@ -321,6 +469,9 @@ JS;
     {
         if ($this->closed) {
             throw new PdfException('ChromePdfEngine is closed');
+        }
+        if ($this->ownerPid !== (int) getmypid()) {
+            throw new PdfException('ChromePdfEngine was launched by another process; launch one in this process');
         }
         $target = $this->send('Target.createTarget', ['url' => 'about:blank'], null, $timeout);
         $targetId = $target['targetId'] ?? null;
@@ -356,7 +507,7 @@ JS;
 
             return $body($session);
         } finally {
-            if (!$this->closed) {
+            if (!$this->closed && $this->ws->isOpen()) {
                 try {
                     $this->send('Target.closeTarget', ['targetId' => $targetId], null, 10.0);
                 } catch (PdfException) {
@@ -406,23 +557,31 @@ JS;
         }
     }
 
-    private static function removeDir(string $dir): void
+    private static function removeDir(string $dir, bool $settle = false): void
     {
-        for ($attempt = 0; $attempt < 5 && is_dir($dir); $attempt++) {
-            $items = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
-                \RecursiveIteratorIterator::CHILD_FIRST,
-            );
-            foreach ($items as $item) {
-                if (!$item instanceof \SplFileInfo) {
-                    continue;
+        // The browser's helper processes may still write or delete here for a moment.
+        for ($attempt = 0; $attempt < 15 && is_dir($dir); $attempt++) {
+            try {
+                $items = new \RecursiveIteratorIterator(
+                    new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+                    \RecursiveIteratorIterator::CHILD_FIRST,
+                    \RecursiveIteratorIterator::CATCH_GET_CHILD,
+                );
+                foreach ($items as $item) {
+                    if (!$item instanceof \SplFileInfo) {
+                        continue;
+                    }
+                    $item->isDir() && !$item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
                 }
-                $item->isDir() && !$item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+            } catch (\UnexpectedValueException) {
+                // A directory went away while it was being listed.
             }
-            @rmdir($dir);
-            if (is_dir($dir)) {
+            $removed = @rmdir($dir);
+            if ((!$removed && is_dir($dir)) || $settle) {
+                // With $settle, look once more: a stopped browser's helpers can create it again while they exit.
                 usleep(200_000);
             }
+            clearstatcache();
         }
     }
 }

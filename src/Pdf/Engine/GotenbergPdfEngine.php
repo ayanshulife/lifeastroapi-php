@@ -34,6 +34,7 @@ final class GotenbergPdfEngine implements PdfEngine
     public function htmlToPdf(string $html, ?PdfOptions $options = null): string
     {
         $options ??= new PdfOptions();
+        $html = PrintCss::apply($html, $options);
         [$width, $height] = $options->paperInches();
         $margin = $options->marginInches();
         $n = PdfOptions::number(...);

@@ -14,7 +14,8 @@ namespace LifeAstroApi\Pdf\Engine;
  *   table of contents uses to find the exact page of every section.
  *
  * Both expect a cross-reference-table PDF with uncompressed object dictionaries, which is what
- * Chromium writes.
+ * Chromium writes. The file is scanned without regexes over its binary streams, so its size (a
+ * long report embeds megabytes of fonts and images) never meets pcre.backtrack_limit.
  */
 final class PdfOutline
 {
@@ -174,10 +175,10 @@ final class PdfOutline
 
         // The Catalog again, with /Outlines and /PageMode /UseOutlines added.
         $rootObj = $parsed['root'];
-        if (preg_match('/(?<![0-9])' . $rootObj . '\s+0\s+obj([\s\S]*?)endobj/', $pdf, $m) !== 1) {
+        if (!isset($parsed['bodies'][$rootObj])) {
             throw new PdfException('PDF outline: could not read the /Root object');
         }
-        $inner = trim($m[1]);
+        $inner = trim($parsed['bodies'][$rootObj]);
         $inner = (string) preg_replace('/\/Outlines\s+\d+\s+0\s+R/', '', $inner);
         $inner = (string) preg_replace('/\/PageMode\s*\/\w+/', '', $inner);
         $close = strrpos($inner, '>>');
@@ -211,52 +212,118 @@ final class PdfOutline
             $i = $j + 1;
         }
         $maxNew = $objs[\count($objs) - 1];
-        $xref .= 'trailer' . "\n" . '<< /Size ' . ($maxNew + 1) . ' /Root ' . $ref($rootObj)
+        // The last trailer in a file replaces the earlier one, so carry the document information over.
+        $info = $parsed['info'] !== null ? ' /Info ' . $ref($parsed['info']) : '';
+        $xref .= 'trailer' . "\n" . '<< /Size ' . ($maxNew + 1) . ' /Root ' . $ref($rootObj) . $info
             . ' /Prev ' . $parsed['prevStartXref'] . " >>\nstartxref\n{$xrefStart}\n%%EOF\n";
 
         return $out . $xref;
     }
 
     /**
-     * @return array{maxObj: int, root: int, pages: list<int>, prevStartXref: int, bodies: array<int, string>}
+     * @return array{maxObj: int, root: int, info: int|null, pages: list<int>, prevStartXref: int,
+     *     bodies: array<int, string>}
      *
      * @throws PdfException
      */
     private static function parse(string $pdf): array
     {
-        $maxObj = 0;
-        preg_match_all('/(\d+)\s+0\s+obj(?![A-Za-z0-9_])/', $pdf, $all);
-        foreach ($all[1] as $n) {
-            $maxObj = max($maxObj, (int) $n);
-        }
-        if (preg_match('/\/Root\s+(\d+)\s+0\s+R/', $pdf, $m) !== 1) {
+        $bodies = self::objects($pdf);
+        $trailer = strrpos($pdf, 'trailer');
+        $tail = $trailer === false ? '' : substr($pdf, $trailer);
+        if (preg_match('/\/Root\s+([0-9]+)\s+0\s+R/', $tail, $m) !== 1) {
             throw new PdfException('PDF outline: /Root not found in the trailer');
         }
         $root = (int) $m[1];
+        $info = preg_match('/\/Info\s+([0-9]+)\s+0\s+R/', $tail, $m) === 1 ? (int) $m[1] : null;
 
         $pages = [];
-        $bodies = [];
-        preg_match_all('/(\d+)\s+0\s+obj([\s\S]*?)endobj/', $pdf, $defs, PREG_SET_ORDER);
-        foreach ($defs as $def) {
-            $obj = (int) $def[1];
-            $bodies[$obj] = $def[2];
-            if (
-                preg_match('/\/Type\s*\/Page(?![A-Za-z0-9_])/', $def[2]) === 1
-                && preg_match('/\/Type\s*\/Pages(?![A-Za-z0-9_])/', $def[2]) !== 1
-            ) {
+        foreach ($bodies as $obj => $body) {
+            if (preg_match('/\/Type\s*\/Page(?![A-Za-z0-9_])/', $body) === 1) {
                 $pages[] = $obj;
             }
-        }
-        $prev = 0;
-        preg_match_all('/startxref\s+(\d+)/', $pdf, $xrefs);
-        foreach ($xrefs[1] as $x) {
-            $prev = (int) $x;
         }
         if ($pages === []) {
             throw new PdfException('PDF outline: no /Type /Page objects found');
         }
+        $prev = 0;
+        $startXref = strrpos($pdf, 'startxref');
+        if ($startXref !== false && preg_match('/^startxref\s+([0-9]+)/', substr($pdf, $startXref), $m) === 1) {
+            $prev = (int) $m[1];
+        }
 
-        return ['maxObj' => $maxObj, 'root' => $root, 'pages' => $pages, 'prevStartXref' => $prev, 'bodies' => $bodies];
+        return [
+            'maxObj' => max(array_keys($bodies)),
+            'root' => $root,
+            'info' => $info,
+            'pages' => $pages,
+            'prevStartXref' => $prev,
+            'bodies' => $bodies,
+        ];
+    }
+
+    /**
+     * Object number => dictionary, in file order (a later definition replaces the value and keeps
+     * the place). Stream data is skipped.
+     *
+     * Linear in the file size: every search goes forward, and the next `stream` is looked up again
+     * only once the scan has passed it (looked up from every object, a 7 MB report with 15,000
+     * objects took half a second for each scan).
+     *
+     * @return array<int, string>
+     */
+    private static function objects(string $pdf): array
+    {
+        $out = [];
+        $from = 0;
+        $stream = strpos($pdf, 'stream');
+        while (($at = strpos($pdf, ' 0 obj', $from)) !== false) {
+            $from = $at + 6;
+            $start = $at;
+            while ($start > 0 && $pdf[$start - 1] >= '0' && $pdf[$start - 1] <= '9') {
+                $start--;
+            }
+            if ($start === $at || strspn($pdf, " \t\r\n\f<[", $from, 1) !== 1) {
+                continue;
+            }
+            $end = strpos($pdf, 'endobj', $from);
+            if ($end === false) {
+                break;
+            }
+            $number = (int) substr($pdf, $start, $at - $start);
+            $bodyEnd = $end;
+            if ($stream !== false && $stream < $from) {
+                $stream = strpos($pdf, 'stream', $from);
+            }
+            while ($stream !== false && $stream < $bodyEnd) {
+                if (self::startsStreamData($pdf, $stream, $from)) {
+                    $dataEnd = strpos($pdf, 'endstream', $stream);
+                    $close = $dataEnd === false ? false : strpos($pdf, 'endobj', $dataEnd);
+                    $bodyEnd = $stream;
+                    $end = $close === false ? $end : $close;
+                    break;
+                }
+                $stream = strpos($pdf, 'stream', $stream + 6);
+            }
+            $out[$number] = substr($pdf, $from, $bodyEnd - $from);
+            $from = $end + 6;
+        }
+
+        return $out;
+    }
+
+    /** Whether the `stream` at `$at` is the keyword (it follows `>>` and ends its line), not text in a dictionary. */
+    private static function startsStreamData(string $pdf, int $at, int $bodyStart): bool
+    {
+        if (strspn($pdf, "\r\n", $at + 6, 1) !== 1) {
+            return false;
+        }
+        $before = $at;
+        while ($before > $bodyStart && str_contains(" \t\r\n\f", $pdf[$before - 1])) {
+            $before--;
+        }
+
+        return $before - 2 >= $bodyStart && substr($pdf, $before - 2, 2) === '>>';
     }
 
     /** A PDF text string: UTF-16BE with a BOM, as a literal `( ... )`. */
@@ -264,6 +331,10 @@ final class PdfOutline
     {
         $bytes = "\xFE\xFF" . mb_convert_encoding($s, 'UTF-16BE', 'UTF-8');
 
-        return '(' . strtr($bytes, ['(' => '\\(', ')' => '\\)', '\\' => '\\\\']) . ')';
+        // A reader turns a bare CR in a literal string into LF: every U+0Dxx (Malayalam) title would
+        // read as U+0Axx (Gurmukhi), so CR and LF are written as escapes.
+        $escapes = ['(' => '\\(', ')' => '\\)', '\\' => '\\\\', "\r" => '\\r', "\n" => '\\n'];
+
+        return '(' . strtr($bytes, $escapes) . ')';
     }
 }

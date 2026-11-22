@@ -197,6 +197,26 @@ final class SadeSati
             'no_future' => 'খোঁজার সময়সীমায় আগামী কোনো সাড়েসাতির পর্যায় নেই।',
             'remedies_intro' => 'শনির সাড়েসাতির সময় প্রচলিত প্রথাগত প্রতিকারগুলো নিচে দেওয়া হলো। কোনো প্রতিকার শুরু করার আগে নিজের কুণ্ডলী ভালো করে দেখে নেবেন:',
         ],
+        'pa' => [
+            'title_sade' => 'ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ ਰਿਪੋਰਟ',
+            'born' => 'ਜਨਮ',
+            'at' => 'ਸਮਾਂ',
+            'generated' => 'ਤਿਆਰ',
+            'moon_sign' => 'ਚੰਦਰ ਰਾਸ਼ੀ',
+            'section_current' => 'ਮੌਜੂਦਾ ਸਥਿਤੀ',
+            'section_past' => 'ਪਿਛਲੀ ਸਾੜ੍ਹਸਤੀ ਦੇ ਪੜਾਅ',
+            'section_active_window' => 'ਮੌਜੂਦਾ ਪੜਾਅ',
+            'section_future' => 'ਆਉਣ ਵਾਲਾ ਪੜਾਅ',
+            'section_remedies' => 'ਸੁਝਾਏ ਗਏ ਉਪਾਅ',
+            'current_phase' => 'ਮੌਜੂਦਾ ਪੜਾਅ',
+            'from' => 'ਸ਼ੁਰੂ',
+            'to' => 'ਅੰਤ',
+            'duration' => 'ਮਿਆਦ',
+            'signs_traversed' => 'ਗੋਚਰ ਦੀਆਂ ਰਾਸ਼ੀਆਂ',
+            'no_past' => 'ਖੋਜ ਦੀ ਸੀਮਾ ਵਿੱਚ ਸਾੜ੍ਹਸਤੀ ਦਾ ਕੋਈ ਪਿਛਲਾ ਪੜਾਅ ਨਹੀਂ ਮਿਲਿਆ।',
+            'no_future' => 'ਖੋਜ ਦੀ ਸੀਮਾ ਵਿੱਚ ਸਾੜ੍ਹਸਤੀ ਦਾ ਕੋਈ ਆਉਣ ਵਾਲਾ ਪੜਾਅ ਨਹੀਂ ਹੈ।',
+            'remedies_intro' => 'ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ (ਸਾਢੇ ਸੱਤ ਸਾਲ ਦਾ ਦੌਰ) ਦੌਰਾਨ ਪ੍ਰਚਲਿਤ ਰਵਾਇਤੀ ਉਪਾਅ ਹੇਠਾਂ ਦਿੱਤੇ ਗਏ ਹਨ। ਕੋਈ ਵੀ ਉਪਾਅ ਅਪਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀ ਕੁੰਡਲੀ ਚੰਗੀ ਤਰ੍ਹਾਂ ਜਾਂਚ ਲਓ:',
+        ],
     ];
 
     private const STATUS_LABELS = [
@@ -253,6 +273,12 @@ final class SadeSati
             'peak' => 'শীর্ষ (দ্বিতীয় পর্যায়)',
             'setting' => 'শেষ (তৃতীয় পর্যায়)',
             'clear' => 'মুক্ত (সাড়েসাতি নেই)',
+        ],
+        'pa' => [
+            'rising' => 'ਆਰੰਭ (ਪਹਿਲਾ ਪੜਾਅ)',
+            'peak' => 'ਸਿਖਰ (ਦੂਜਾ ਪੜਾਅ)',
+            'setting' => 'ਅੰਤ (ਤੀਜਾ ਪੜਾਅ)',
+            'clear' => 'ਮੁਕਤ (ਸਾੜ੍ਹਸਤੀ ਨਹੀਂ)',
         ],
     ];
 
@@ -319,6 +345,13 @@ final class SadeSati
             'শনিদেবের পূজা সর্ষের তেলের প্রদীপ আর নীল ফুল দিয়ে করুন।',
             'কুণ্ডলী ভালো করে যাচাই না করে নীলা ধারণ করবেন না; শনির রত্ন সবার জন্য উপযুক্ত নয়।',
             'নিয়মমাফিক দিনচর্যা রাখুন, সৎ আচরণ করুন আর অপ্রয়োজনীয় খরচ এড়িয়ে চলবেন।',
+        ],
+        'pa' => [
+            'ਰੋਜ਼ ਹਨੂਮਾਨ ਚਾਲੀਸਾ ਦਾ ਪਾਠ ਕਰੋ, ਖ਼ਾਸ ਤੌਰ \'ਤੇ ਮੰਗਲਵਾਰ ਅਤੇ ਸ਼ਨੀਵਾਰ ਨੂੰ।',
+            'ਸ਼ਨੀਵਾਰ ਨੂੰ ਕਾਲੇ ਤਿਲ, ਸਰ੍ਹੋਂ ਦੇ ਤੇਲ ਜਾਂ ਲੋਹੇ ਦੀਆਂ ਚੀਜ਼ਾਂ ਦਾ ਦਾਨ ਕਰੋ।',
+            'ਸ਼ਨੀ ਦੇਵ ਦੀ ਪੂਜਾ ਤਿਲ ਦੇ ਤੇਲ ਅਤੇ ਨੀਲੇ ਫੁੱਲਾਂ ਨਾਲ ਕਰੋ।',
+            'ਨੀਲਮ ਕੁੰਡਲੀ ਦੀ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਪਹਿਨੋ; ਸ਼ਨੀ ਦਾ ਰਤਨ ਹਰ ਕਿਸੇ ਲਈ ਢੁਕਵਾਂ ਨਹੀਂ ਹੁੰਦਾ।',
+            'ਅਨੁਸ਼ਾਸਨ ਵਾਲੀ ਦਿਨਚਰਿਆ ਰੱਖੋ, ਨੈਤਿਕ ਆਚਰਣ ਕਰੋ ਅਤੇ ਬੇਲੋੜੇ ਖ਼ਰਚ ਤੋਂ ਬਚੋ।',
         ],
     ];
 
@@ -413,6 +446,7 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
             'ml' => 'ഏകദേശം ' . $y . ' വർഷം',
             'gu' => 'આશરે ' . $y . ' વર્ષ',
             'bn' => 'প্রায় ' . $y . ' বছর',
+            'pa' => 'ਲਗਭਗ ' . $y . ' ਸਾਲ',
             default => 'approx ' . $y . ' years',
         };
     }
@@ -487,6 +521,13 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
                     'setting' => 'শনি এখন আপনার চন্দ্র রাশির (' . $moon . ') পরের রাশিতে আছে। এটি শনির সাড়েসাতির শেষ পর্যায়।',
                     default => 'এখন আপনি শনির সাড়েসাতি থেকে মুক্ত। শনি (' . $saturn . ') আপনার চন্দ্র রাশি (' . $moon . ') থেকে দূরে আছে।',
                 };
+            case 'pa':
+                return match ($phase) {
+                    'rising' => 'ਸ਼ਨੀ ਇਸ ਸਮੇਂ ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ (' . $moon . ') ਤੋਂ ਪਿਛਲੀ ਰਾਸ਼ੀ ਵਿੱਚ ਗੋਚਰ ਕਰ ਰਿਹਾ ਹੈ। ਇਹ ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ ਦਾ ਪਹਿਲਾ ਪੜਾਅ ਹੈ।',
+                    'peak' => 'ਸ਼ਨੀ ਇਸ ਸਮੇਂ ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ (' . $moon . ') ਉੱਤੇ ਹੀ ਗੋਚਰ ਕਰ ਰਿਹਾ ਹੈ। ਇਹ ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ ਦਾ ਸਿਖਰ ਵਾਲਾ ਦੂਜਾ ਪੜਾਅ ਹੈ।',
+                    'setting' => 'ਸ਼ਨੀ ਇਸ ਸਮੇਂ ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ (' . $moon . ') ਤੋਂ ਅਗਲੀ ਰਾਸ਼ੀ ਵਿੱਚ ਹੈ। ਇਹ ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ ਦਾ ਤੀਜਾ ਅਤੇ ਆਖ਼ਰੀ ਪੜਾਅ ਹੈ।',
+                    default => 'ਇਸ ਸਮੇਂ ਤੁਸੀਂ ਸ਼ਨੀ ਦੀ ਸਾੜ੍ਹਸਤੀ ਤੋਂ ਮੁਕਤ ਹੋ। ਸ਼ਨੀ (' . $saturn . ') ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ (' . $moon . ') ਤੋਂ ਦੂਰ ਹੈ।',
+                };
             default:
                 return match ($phase) {
                     'rising' => 'Saturn is currently transiting the sign before your moon sign (' . $moon . ') — the rising phase of Sade Sati.',
@@ -495,22 +536,6 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
                     default => 'You are currently clear of Sade Sati. Saturn (' . $saturn . ') is not in the cluster around your moon sign (' . $moon . ').',
                 };
         }
-    }
-
-    /** JS `(signs ?? []).join(", ")`: null / undefined elements join as ''. */
-    private static function joinSigns(mixed $signs): string
-    {
-        if ($signs === null) {
-            return '';
-        }
-        if (!Js::isList($signs)) {
-            return Js::str($signs);
-        }
-
-        return implode(', ', array_map(
-            static fn (mixed $e): string => $e === null ? '' : Js::str($e),
-            Js::list($signs),
-        ));
     }
 
     /** A windows table row: from / to / duration / signs. */
@@ -522,7 +547,7 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
   <td>' . Shared::esc($w['StartDate'] ?? null) . '</td>
   <td>' . Shared::esc($w['EndDate'] ?? null) . '</td>
   <td>' . Shared::esc(self::durationLabel($loc, $w['DurationYears'] ?? null)) . '</td>
-  <td>' . Shared::esc(self::joinSigns($w['SignsTraversed'] ?? null)) . '</td>
+  <td>' . Shared::esc(Shared::listText($w['SignsTraversed'] ?? null)) . '</td>
 </tr>';
     }
 
@@ -552,7 +577,7 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
     /** @param array<mixed> $data */
     public static function render(array $data, ?Branding $branding = null): string
     {
-        $data = Js::map($data);
+        $data = Shared::withoutNullItems(Shared::withSafeLocale(Js::map($data)));
         $loc = Js::str($data['Locale'] ?? '');
         $b = Shared::resolveBranding($data['Branding'] ?? null, $branding);
         $subject = Js::map($data['Subject'] ?? null);
@@ -599,7 +624,7 @@ tr.current-window td { background: #fff7ed; font-weight: 600; }
     <tr class="current-window"><td>' . $esc($label('from')) . '</td><td>' . $esc($c['StartDate'] ?? null) . '</td></tr>
     <tr class="current-window"><td>' . $esc($label('to')) . '</td><td>' . $esc($c['EndDate'] ?? null) . '</td></tr>
     <tr class="current-window"><td>' . $esc($label('signs_traversed')) . '</td><td>'
-                . $esc(self::joinSigns($c['SignsTraversed'] ?? null)) . '</td></tr>
+                . $esc(Shared::listText($c['SignsTraversed'] ?? null)) . '</td></tr>
   </tbody>
 </table>';
         }

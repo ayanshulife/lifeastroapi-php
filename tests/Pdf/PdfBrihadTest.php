@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace LifeAstroApi\Tests\Pdf;
 
 use LifeAstroApi\Pdf\Branding;
+use LifeAstroApi\Pdf\Locales;
+use LifeAstroApi\Pdf\Reports;
 use LifeAstroApi\Pdf\Templates\BrihadSections;
 use PHPUnit\Framework\TestCase;
 
@@ -15,16 +17,6 @@ use PHPUnit\Framework\TestCase;
 final class PdfBrihadTest extends TestCase
 {
     private const DIR = __DIR__ . '/../fixtures/pdf';
-
-    /** The camelCase branding tool/pdf-goldens.mjs passes (BRANDING). */
-    private const BRANDING = [
-        'companyName' => 'Acme Astro',
-        'logoUrl' => 'https://cdn.example/acme/logo.png',
-        'primaryColor' => '#6b21a8',
-        'secondaryColor' => '#9333ea',
-        'footerText' => 'Acme Astro · confidential',
-        'watermarkText' => 'SAMPLE',
-    ];
 
     /** @return array<string, mixed> */
     private static function golden(): array
@@ -51,27 +43,31 @@ final class PdfBrihadTest extends TestCase
         return $out;
     }
 
-    public function testRunningHeader(): void
+    public function testRunningHeaderAndFooter(): void
     {
-        $h = self::strings(self::golden()['header'] ?? null);
-        self::assertSame($h[0], BrihadSections::brihadHeaderTemplate(null));
-        // As in Node, a camelCase branding is read as the raw PascalCase one, so it gives the defaults.
-        self::assertSame($h[1], BrihadSections::brihadHeaderTemplate(Branding::fromArray(self::BRANDING)));
-        self::assertStringContainsString(
-            '</span> Acme &amp; Co',
-            BrihadSections::brihadHeaderTemplate(['CompanyName' => 'Acme & Co']),
-        );
-    }
-
-    public function testRunningFooter(): void
-    {
-        $f = self::strings(self::golden()['footer'] ?? null);
-        self::assertSame($f[0], BrihadSections::brihadFooterTemplate(null));
-        self::assertSame($f[1], BrihadSections::brihadFooterTemplate(Branding::fromArray(self::BRANDING)));
-        self::assertStringContainsString(
-            '>Acme Astro · confidential</span>',
-            BrihadSections::brihadFooterTemplate(['FooterText' => 'Acme Astro · confidential']),
-        );
+        $pairs = self::golden()['headers'] ?? null;
+        self::assertIsArray($pairs);
+        self::assertNotEmpty($pairs);
+        foreach ($pairs as $i => $pair) {
+            self::assertIsArray($pair);
+            $report = $pair['report'] ?? null;
+            $caller = $pair['caller'] ?? null;
+            $fields = [];
+            foreach (\is_array($caller) ? $caller : [] as $key => $value) {
+                $fields[(string) $key] = $value;
+            }
+            $override = \is_array($caller) ? Branding::fromArray($fields) : null;
+            self::assertSame(
+                $pair['header'] ?? null,
+                BrihadSections::brihadHeaderTemplate($report, $override),
+                "header #{$i}",
+            );
+            self::assertSame(
+                $pair['footer'] ?? null,
+                BrihadSections::brihadFooterTemplate($report, $override),
+                "footer #{$i}",
+            );
+        }
     }
 
     public function testTableOfContents(): void
@@ -108,8 +104,19 @@ final class PdfBrihadTest extends TestCase
             $html = (string) file_get_contents(self::DIR . "/golden/{$id}.html");
             $r = BrihadSections::tagBrihadSectionsForToc($html);
             self::assertSame(self::strings($t['titles'] ?? null), $r['titles'], "{$id} titles");
-            self::assertTrue($r['html'] === ($t['html'] ?? null), "{$id} tagged html");
+            self::assertSame($t['sha256'] ?? null, hash('sha256', $r['html']), "{$id} tagged html");
         }
+    }
+
+    public function testPrintGeometry(): void
+    {
+        self::assertEquals(self::golden()['a4'] ?? null, Reports::A4_PRINT_OPTIONS);
+    }
+
+    public function testEveryLanguageHasATableOfContentsHeading(): void
+    {
+        self::assertCount(10, Locales::TOC_HEADING);
+        self::assertSame('ਵਿਸ਼ਾ-ਸੂਚੀ', Locales::TOC_HEADING['pa']);
     }
 
     public function testTocMarkerPattern(): void

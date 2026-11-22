@@ -9,6 +9,8 @@ use LifeAstroApi\Pdf\Engine\PaperFormat;
 use LifeAstroApi\Pdf\Engine\PdfException;
 use LifeAstroApi\Pdf\Engine\PdfMargin;
 use LifeAstroApi\Pdf\Engine\PdfOptions;
+use LifeAstroApi\Pdf\Engine\PrintCss;
+use LifeAstroApi\Pdf\Reports;
 use PHPUnit\Framework\TestCase;
 
 /** The Gotenberg engine sends the right form, against a local stand-in server (no Docker needed). */
@@ -90,7 +92,10 @@ final class GotenbergEngineTest extends TestCase
             'landscape' => 'false',
             'scale' => '1',
         ], $echo['fields']);
-        self::assertSame(['index.html' => '<p>नमस्ते</p>'], $echo['files']);
+        // The options the page's own CSS would win over follow the HTML as CSS.
+        $css = "@page { margin-top: 25.4mm !important; margin-left: 1in !important; "
+            . "size: 11in 8.5in !important; }\n";
+        self::assertSame(['index.html' => "<p>नमस्ते</p>\n<style>{$css}</style>"], $echo['files']);
         self::assertSame('Basic dXNlcjpwYXNz', $echo['auth']);
     }
 
@@ -107,6 +112,21 @@ final class GotenbergEngineTest extends TestCase
         self::assertSame(['index.html', 'header.html', 'footer.html'], array_keys($files));
         self::assertIsString($files['header.html']);
         self::assertStringContainsString('<body style="margin:0"><b>H</b></body>', $files['header.html']);
+    }
+
+    public function testDefaultOptionsLeaveTheHtmlUntouched(): void
+    {
+        $engine = new GotenbergPdfEngine(self::$baseUrl);
+        $echo = self::decode($engine->htmlToPdf('<p>x</p>'));
+        self::assertSame(['index.html' => '<p>x</p>'], $echo['files']);
+    }
+
+    public function testThroughReportsThePrintCssIsAddedOnce(): void
+    {
+        $options = new PdfOptions(printBackground: false);
+        $engine = new GotenbergPdfEngine(self::$baseUrl);
+        $echo = self::decode(Reports::htmlToPdf('<p>x</p>', $options, $engine));
+        self::assertSame(['index.html' => "<p>x</p>\n<style>" . PrintCss::css($options) . '</style>'], $echo['files']);
     }
 
     public function testAnErrorStatusThrows(): void
