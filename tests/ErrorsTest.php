@@ -111,8 +111,9 @@ final class ErrorsTest extends TestCase
             self::client($t)->meta->version();
             self::fail('Expected an exception');
         } catch (ServerException $e) {
-            self::assertSame('internal_error', $e->getErrorCode());
-            self::assertSame('HTTP 502', $e->getMessage());
+            self::assertSame('non_json_response', $e->getErrorCode());
+            self::assertStringContainsString('HTTP 502', $e->getMessage());
+            self::assertStringContainsString('<html>Bad Gateway</html>', $e->getMessage());
             self::assertNull($e->getRequestId());
             self::assertSame('<html>Bad Gateway</html>', $e->getBody());
         }

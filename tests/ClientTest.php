@@ -108,10 +108,16 @@ final class ClientTest extends TestCase
         self::assertSame(['tithi' => ['name' => 'Saptami']], self::client($t)->meta->version());
     }
 
-    public function testRequestReturnsANonJsonSuccessBodyAsTheString(): void
+    public function testRequestRejectsANonJsonSuccessBody(): void
     {
         $t = (new MockTransport())->push(new TransportResponse(200, ['Content-Type' => 'text/plain'], 'OK'));
-        self::assertSame('OK', self::client($t)->request('/healthz'));
+        try {
+            self::client($t)->request('/healthz');
+            self::fail('Expected an exception');
+        } catch (LifeAstroException $e) {
+            self::assertSame('non_json_response', $e->getErrorCode());
+            self::assertSame(200, $e->getStatus());
+        }
     }
 
     public function testTypedMethodsRejectANonJsonSuccessBody(): void
@@ -121,7 +127,7 @@ final class ClientTest extends TestCase
             self::client($t)->meta->version();
             self::fail('Expected an exception');
         } catch (LifeAstroException $e) {
-            self::assertSame('invalid_response', $e->getErrorCode());
+            self::assertSame('non_json_response', $e->getErrorCode());
             self::assertSame(200, $e->getStatus());
             self::assertSame('not json', $e->getBody());
         }

@@ -31,6 +31,8 @@ Get an API key at **https://lifeastroapi.com/dashboard/keys**.
 ## Quick start
 
 ```php
+require 'vendor/autoload.php';   // plain PHP; Laravel and Symfony load it for you
+
 use LifeAstroApi\Lang;
 use LifeAstroApi\LifeAstro;
 
@@ -328,6 +330,21 @@ All of them extend `LifeAstroException` (a `RuntimeException`); `getCode()` is t
 too, and `getBody()` the decoded response body. Requests are retried automatically (`maxRetries`,
 default 2) on 408, 425, 429, 500, 502, 503, 504, network errors and timeouts, with exponential
 backoff (0.5 s, 1 s, 2 s, ... up to 8 s) or the server's `Retry-After` (up to 30 s).
+
+A response that is not JSON (an HTML page from a proxy or firewall in between, for example) throws
+the exception of its status with error code `non_json_response`; the message carries the HTTP
+status and the start of the body.
+
+### Troubleshooting
+
+**`SSL certificate problem: unable to get local issuer certificate`** (common on Windows with XAMPP
+or WAMP): PHP has no CA bundle. Download `cacert.pem` from https://curl.se/docs/caextract.html, then
+set its full path in `php.ini` and restart the web server:
+
+```ini
+curl.cainfo = "C:\xampp\php\extras\ssl\cacert.pem"
+openssl.cafile = "C:\xampp\php\extras\ssl\cacert.pem"
+```
 
 ## Responses
 

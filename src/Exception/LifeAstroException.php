@@ -74,6 +74,33 @@ class LifeAstroException extends \RuntimeException
         $message = isset($error['message']) && is_string($error['message']) ? $error['message'] : "HTTP {$status}";
         $requestId = isset($error['request_id']) && is_string($error['request_id']) ? $error['request_id'] : null;
 
+        return self::build($status, $message, $code, $requestId, $body, $retryAfter);
+    }
+
+    /**
+     * Build the exception for a response whose body is not JSON: it did not come from the API (an
+     * HTML page from a proxy, firewall or CDN in between). The same class per status as
+     * {@see fromResponse()}, with code `non_json_response`.
+     *
+     * @internal
+     */
+    public static function nonJson(int $status, string $text, ?float $retryAfter = null): self
+    {
+        $snippet = substr(trim((string) preg_replace('/\s+/', ' ', $text)), 0, 120);
+        $message = "The response did not come from the API as JSON (HTTP {$status}). "
+            . 'A proxy, firewall or CDN in between may have answered. Body starts: ' . $snippet;
+
+        return self::build($status, $message, 'non_json_response', null, $text, $retryAfter);
+    }
+
+    private static function build(
+        int $status,
+        string $message,
+        string $code,
+        ?string $requestId,
+        mixed $body,
+        ?float $retryAfter,
+    ): self {
         return match (true) {
             $status === 400 => new BadRequestException($message, $code, $status, $requestId, $body),
             $status === 401 => new AuthenticationException($message, $code, $status, $requestId, $body),

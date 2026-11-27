@@ -43,7 +43,7 @@ final class HttpClient
     /**
      * GET `$path` and return the decoded body: the `data` member when the body is a
      * `{ data, meta }` envelope, the whole body otherwise (or with `raw`). A body that is not JSON
-     * comes back as the string.
+     * throws (code `non_json_response`).
      *
      * @param array<string, mixed> $query Wire parameter names => values; null and '' are skipped.
      *
@@ -107,9 +107,13 @@ final class HttpClient
                 throw $e;
             }
 
-            $body = self::decode($response->body);
+            [$body, $nonJson] = self::decode($response->body);
             if ($response->status >= 200 && $response->status < 300) {
                 $this->emit($response, $path, $options);
+                if ($nonJson) {
+                    // A 2xx that is not JSON is not an API answer (a proxy or captive page).
+                    throw LifeAstroException::nonJson($response->status, $response->body);
+                }
                 if ($options !== null && $options->raw) {
                     return [$response->status, $body];
                 }
@@ -123,7 +127,9 @@ final class HttpClient
             }
 
             $retryAfter = self::parseRetryAfter($response->header('retry-after'));
-            $error = LifeAstroException::fromResponse($response->status, $body, $retryAfter);
+            $error = $nonJson
+                ? LifeAstroException::nonJson($response->status, $response->body, $retryAfter)
+                : LifeAstroException::fromResponse($response->status, $body, $retryAfter);
             if (\in_array($response->status, self::RETRYABLE_STATUS, true) && $attempt < $this->maxRetries) {
                 self::sleep(self::backoffSeconds($attempt, $retryAfter));
                 continue;
@@ -234,15 +240,16 @@ final class HttpClient
         return $headers;
     }
 
-    private static function decode(string $text): mixed
+    /** @return array{0: mixed, 1: bool} The decoded body, and whether it was not JSON. */
+    private static function decode(string $text): array
     {
         if ($text === '') {
-            return null;
+            return [null, false];
         }
         try {
-            return json_decode($text, true, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
+            return [json_decode($text, true, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING), false];
         } catch (\JsonException) {
-            return $text;
+            return [$text, true];
         }
     }
 

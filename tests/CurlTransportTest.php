@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LifeAstroApi\Tests;
 
 use LifeAstroApi\Exception\ConnectionException;
+use LifeAstroApi\Exception\LifeAstroException;
 use LifeAstroApi\Exception\NotFoundException;
 use LifeAstroApi\Exception\ServerException;
 use LifeAstroApi\Exception\TimeoutException;
@@ -136,9 +137,15 @@ final class CurlTransportTest extends TestCase
         self::assertSame('/v1/echo?from=redirect', $res['uri']);
     }
 
-    public function testReturnsAPlainTextBodyAsAString(): void
+    public function testRejectsAPlainTextBody(): void
     {
-        self::assertSame('plain text', self::live()->request('/v1/text'));
+        try {
+            self::live()->request('/v1/text');
+            self::fail('Expected an exception');
+        } catch (LifeAstroException $e) {
+            self::assertSame('non_json_response', $e->getErrorCode());
+            self::assertStringContainsString('plain text', $e->getMessage());
+        }
     }
 
     public function testTimesOut(): void

@@ -76,8 +76,9 @@ final class LifeAstro extends Resources
         array $defaultHeaders = [],
         ?callable $onResponse = null,
     ) {
-        $apiKey ??= self::keyFromEnvironment();
-        if ($apiKey === null || trim($apiKey) === '') {
+        // Trimmed: a key read from a file or a quoted .env value often carries a space or newline.
+        $apiKey = trim($apiKey ?? self::keyFromEnvironment() ?? '');
+        if ($apiKey === '') {
             throw new LifeAstroException(
                 'LifeAstro: an API key is required. Pass apiKey: or set LIFEASTRO_API_KEY. '
                 . 'Get one at https://lifeastroapi.com/dashboard/keys',

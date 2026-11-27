@@ -54,6 +54,13 @@ final class ConfigurationTest extends TestCase
         self::assertSame('Bearer dv_live_explicit', $t->lastHeaders()['Authorization']);
     }
 
+    public function testTrimsTheApiKey(): void
+    {
+        $t = new MockTransport();
+        (new LifeAstro(apiKey: " dv_live_test\n", transport: $t))->meta->version();
+        self::assertSame('Bearer dv_live_test', $t->lastHeaders()['Authorization']);
+    }
+
     public function testThePositionalFirstArgumentIsTheKey(): void
     {
         $t = new MockTransport();
