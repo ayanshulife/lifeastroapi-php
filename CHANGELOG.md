@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.0.0 (2026-11-27)
+
+This is the first stable release. From 1.0.0 on, a change that needs a code change on your side only comes with a
+new major version.
+
+0.6.0 reported `0.5.0` in the `User-Agent` header; 1.0.0 reports its own version.
+
+New:
+
+- The API key is trimmed of spaces and line breaks around it, so a key read from a file or a quoted `.env` value
+  works as it is. A key that is only whitespace is reported as missing.
+- A reply that is not JSON did not come from the API: a proxy, firewall or CDN in between answered, usually with an
+  HTML page. It now throws the exception of its HTTP status with error code `non_json_response`; the message gives
+  the status and the start of the body.
+- README: the `require 'vendor/autoload.php'` line for plain PHP, the `non_json_response` error, and how to fix
+  `SSL certificate problem: unable to get local issuer certificate` on Windows.
+
+Changes that may need a code change:
+
+- A 200 reply with a body that is not JSON now throws instead of returning the text.
+  Before: `$text = $client->request($path);` gave you the body as a string.
+  Now: `catch (LifeAstroException $e) { if ($e->getErrorCode() === 'non_json_response') { /* ... */ } }`
+- `numerology->full()` requires `dob`. The API always required it.
+  Before: `$client->numerology->full(name: 'Arjun Mehta');` was accepted by the SDK and the API answered 400.
+  Now: `$client->numerology->full(dob: '1990-01-15', name: 'Arjun Mehta');`
+- **Positional calls of `numerology->full()`: the order changed.** `$dob` is now the first parameter, before `$name`
+  (PHP puts a required parameter before the optional ones). A positional call with the old order still runs but sends
+  the name as the date of birth, so change it. Calls with named arguments need no change.
+  Before: `$client->numerology->full('Arjun Mehta', '1990-01-15');`
+  Now: `$client->numerology->full('1990-01-15', 'Arjun Mehta');` or, better, the named form above.
+
 ## 0.5.0 (2026-11-22)
 
 - Punjabi (`Lang::Pa`) is now a complete language: readings, horoscopes, reports and the PDF reports.

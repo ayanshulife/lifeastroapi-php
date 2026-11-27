@@ -193,8 +193,8 @@ final class Numerology
      *
      * `GET /v1/numerology/full`
      *
+     * @param string $dob Date of birth (YYYY-MM-DD).
      * @param string|null $name Full name.
-     * @param string|null $dob Date of birth (YYYY-MM-DD).
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...).
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -204,8 +204,8 @@ final class Numerology
      * @throws LifeAstroException On an API error or a network failure.
      */
     public function full(
+        string $dob,
         ?string $name = null,
-        ?string $dob = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
     ): array {
@@ -213,6 +213,7 @@ final class Numerology
         Query::put($query, 'name', $name);
         Query::put($query, 'dob', $dob);
         Query::put($query, 'lang', $lang);
+        Query::put($query, 'dob', $dob);
 
         return $this->http->requestArray('/v1/numerology/full', $query, $requestOptions);
     }

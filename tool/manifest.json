@@ -11536,8 +11536,23 @@
   "path": "/v1/numerology/full",
   "shape": "numerology",
   "cost": 20,
-  "extras": [],
+  "extras": [
+   {
+    "wire": "dob",
+    "field": "dob",
+    "required": true
+   }
+  ],
   "params": [
+   {
+    "name": "dob",
+    "type": "string",
+    "required": true,
+    "kind": "scalar",
+    "wires": [
+     "dob"
+    ]
+   },
    {
     "name": "name",
     "type": "string",
@@ -11545,15 +11560,6 @@
     "kind": "scalar",
     "wires": [
      "name"
-    ]
-   },
-   {
-    "name": "dob",
-    "type": "string",
-    "required": false,
-    "kind": "scalar",
-    "wires": [
-     "dob"
     ]
    },
    {
