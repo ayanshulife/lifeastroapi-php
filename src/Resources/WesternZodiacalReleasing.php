@@ -29,13 +29,15 @@ final class WesternZodiacalReleasing
      *
      * Cost: 30 credits per call.
      *
-     * Wire names: `birthDate` -> `birth_date`, `lotSign` -> `lot_sign`, `refDate` -> `ref_date`.
+     * Wire names: `birthDate` -> `birth_date`, `lotSign` -> `lot_sign`, `refDate` -> `ref_date`,
+     * `includeAllL1` -> `include_all_l1`.
      *
      * `GET /v1/western/zodiacal-releasing/fortune`
      *
      * @param string $birthDate Birth date (YYYY-MM-DD).
      * @param string $lotSign
      * @param string|null $refDate
+     * @param bool|null $includeAllL1
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
      *
      * @return array<mixed> The decoded JSON response.
@@ -46,12 +48,14 @@ final class WesternZodiacalReleasing
         string $birthDate,
         string $lotSign,
         ?string $refDate = null,
+        ?bool $includeAllL1 = null,
         ?RequestOptions $requestOptions = null,
     ): array {
         $query = [];
         Query::put($query, 'birth_date', $birthDate);
         Query::put($query, 'lot_sign', $lotSign);
         Query::put($query, 'ref_date', $refDate);
+        Query::put($query, 'include_all_l1', $includeAllL1);
 
         return $this->http->requestArray('/v1/western/zodiacal-releasing/fortune', $query, $requestOptions);
     }
@@ -61,13 +65,16 @@ final class WesternZodiacalReleasing
      *
      * Cost: 30 credits per call.
      *
-     * Wire names: `birthDate` -> `birth_date`, `refDate` -> `ref_date`, `lotSign` -> `lot_sign`.
+     * Wire names: `birthDate` -> `birth_date`, `refDate` -> `ref_date`, `lotSign` -> `lot_sign`,
+     * `includeAllL1` -> `include_all_l1`, `fortuneSign` -> `fortune_sign`.
      *
      * `GET /v1/western/zodiacal-releasing/spirit`
      *
      * @param string $birthDate Birth date (YYYY-MM-DD).
      * @param string $lotSign
      * @param string|null $refDate
+     * @param bool|null $includeAllL1
+     * @param string|null $fortuneSign
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
      *
      * @return array<mixed> The decoded JSON response.
@@ -78,12 +85,16 @@ final class WesternZodiacalReleasing
         string $birthDate,
         string $lotSign,
         ?string $refDate = null,
+        ?bool $includeAllL1 = null,
+        ?string $fortuneSign = null,
         ?RequestOptions $requestOptions = null,
     ): array {
         $query = [];
         Query::put($query, 'birth_date', $birthDate);
         Query::put($query, 'ref_date', $refDate);
         Query::put($query, 'lot_sign', $lotSign);
+        Query::put($query, 'include_all_l1', $includeAllL1);
+        Query::put($query, 'fortune_sign', $fortuneSign);
 
         return $this->http->requestArray('/v1/western/zodiacal-releasing/spirit', $query, $requestOptions);
     }

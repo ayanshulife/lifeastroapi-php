@@ -111,11 +111,13 @@ final class Muhurta
      * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
      * @param string $startDate First date of the range (YYYY-MM-DD).
      * @param string $endDate Max 31 days from start_date.
-     * @param string|null $purpose Event the windows are scored for; each purpose uses the scorer of
-     *     its own /v1/muhurta validator. One of vivah, graha_pravesh, naamkaran, vyapar, yatra,
-     *     vahan, bhoomi_pujan or general (default).
+     * @param string|null $purpose Event the windows are scored for: vivah, graha_pravesh,
+     *     naamkaran, vyapar, yatra, vahan, bhoomi_pujan or general (the default). Each purpose uses
+     *     the scorer of its own /v1/muhurta validator; general uses a general auspiciousness
+     *     scorer.
      * @param int|null $topN
-     * @param string|null $birthDate Optional birth date for Chandra Bala and Tara Bala scoring.
+     * @param string|null $birthDate Optional birth date (YYYY-MM-DD), used only with
+     *     purpose=naamkaran for the day counted from birth.
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
      * @param string|null $direction Direction of travel, used only with purpose=yatra (Disha
      *     Shool). Optional; full names such as north or south-east are also accepted.
@@ -223,7 +225,7 @@ final class Muhurta
      * @param float $lat Latitude in decimal degrees.
      * @param float $lon Longitude in decimal degrees.
      * @param string $date Date (YYYY-MM-DD).
-     * @param string $time Local time, 24-hour `HH:MM`.
+     * @param string $time Local time (HH:MM or HH:MM:SS). Defaults to 12:00.
      * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
      * @param int $birthMoonSign Natal Moon sign index (0=Aries, 11=Pisces)
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.

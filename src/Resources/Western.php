@@ -67,16 +67,20 @@ final class Western
     }
 
     /**
-     * Firdaria planetary periods (Persian time-lord cycle).
+     * Firdaria planetary periods (Persian time-lord cycle). Day births start with the Sun, night
+     * births with the Moon: pass diurnal=false for a night birth.
      *
      * Cost: 20 credits per call.
      *
-     * Wire names: `birthDate` -> `birth_date`, `refDate` -> `ref_date`.
+     * Wire names: `birthDate` -> `birth_date`, `refDate` -> `ref_date`, `includeAllMajors` ->
+     * `include_all_majors`.
      *
      * `GET /v1/western/firdaria`
      *
      * @param string $birthDate Birth date (YYYY-MM-DD).
      * @param string|null $refDate
+     * @param bool|null $diurnal
+     * @param bool|null $includeAllMajors
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
      *
      * @return array<mixed> The decoded JSON response.
@@ -86,11 +90,15 @@ final class Western
     public function firdaria(
         string $birthDate,
         ?string $refDate = null,
+        ?bool $diurnal = null,
+        ?bool $includeAllMajors = null,
         ?RequestOptions $requestOptions = null,
     ): array {
         $query = [];
         Query::put($query, 'birth_date', $birthDate);
         Query::put($query, 'ref_date', $refDate);
+        Query::put($query, 'diurnal', $diurnal);
+        Query::put($query, 'include_all_majors', $includeAllMajors);
 
         return $this->http->requestArray('/v1/western/firdaria', $query, $requestOptions);
     }
