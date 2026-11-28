@@ -29,11 +29,75 @@ final class Muhurta
     }
 
     /**
+     * Score a proposed moment for Annaprashan (a child's first solid food) (20 credits): tithi,
+     * weekday, nakshatra, paksha, Rahu Kaal, Yamaganda, Durmuhurta and Bhadra. result has score
+     * (0-100), grade, is_acceptable, prohibited_by, factors and warnings; prohibited_by lists the
+     * classical prohibitions that apply (English factor ids), and whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. The prohibition for this purpose is Bhadra.
+     * result.notes holds informational sentences (age by tradition, festival days) that never
+     * change the score. With birthDate (YYYY-MM-DD) and sex (`male` or `female`) a note gives the
+     * child's running month and the months tradition names. Each `factors[]` item has a stable
+     * English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * Wire names: `birthDate` -> `birth_date`.
+     *
+     * `GET /v1/muhurta/annaprashan`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param string|null $birthDate Child's birth date (YYYY-MM-DD). Optional; with sex it adds the
+     *     age note. It never changes the score.
+     * @param string|null $sex Child's sex, for the age note. Optional.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function annaprashan(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        ?string $birthDate = null,
+        ?string $sex = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'birth_date', $birthDate);
+        Query::put($query, 'sex', $sex);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/annaprashan', $query, $requestOptions);
+    }
+
+    /**
      * Best-scoring muhurta windows in a date range. `purpose` is `general` (default), `vivah`,
-     * `graha_pravesh` or `naamkaran`; `topN` (1-20, default 5) sets how many windows come back;
-     * `birthDate` (YYYY-MM-DD) weights the windows by the person's tara bala and chandra bala. Each
-     * `factors[]` item has a stable English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value`
-     * follow `lang`.
+     * `graha_pravesh`, `naamkaran`, `vyapar`, `yatra`, `vahan` or `bhoomi_pujan`; each purpose uses
+     * the scorer of its own muhurta method, and moments under one of its classical prohibitions are
+     * never returned, so fewer windows (or none) can come back. `direction` (N, NE, E, SE, S, SW,
+     * W, NW) is the direction of travel, used only with purpose `yatra`. `topN` (1-20, default 5)
+     * sets how many windows come back; `birthDate` (YYYY-MM-DD) weights the windows by the person's
+     * tara bala and chandra bala. Each `factors[]` item has a stable English `id` (e.g. `Tithi`,
+     * `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 30 credits per call.
      *
@@ -47,10 +111,14 @@ final class Muhurta
      * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
      * @param string $startDate First date of the range (YYYY-MM-DD).
      * @param string $endDate Max 31 days from start_date.
-     * @param string|null $purpose
+     * @param string|null $purpose Event the windows are scored for; each purpose uses the scorer of
+     *     its own /v1/muhurta validator. One of vivah, graha_pravesh, naamkaran, vyapar, yatra,
+     *     vahan, bhoomi_pujan or general (default).
      * @param int|null $topN
      * @param string|null $birthDate Optional birth date for Chandra Bala and Tara Bala scoring.
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param string|null $direction Direction of travel, used only with purpose=yatra (Disha
+     *     Shool). Optional; full names such as north or south-east are also accepted.
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...). Sent as `lang` and `locale`.
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -69,6 +137,7 @@ final class Muhurta
         ?int $topN = null,
         ?string $birthDate = null,
         Ayanamsa|string|null $ayanamsa = null,
+        ?string $direction = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
     ): array {
@@ -82,10 +151,63 @@ final class Muhurta
         Query::put($query, 'top_n', $topN);
         Query::put($query, 'birth_date', $birthDate);
         Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'direction', $direction);
         Query::put($query, 'lang', $lang);
         Query::put($query, 'locale', $lang);
 
         return $this->http->requestArray('/v1/muhurta/best-time', $query, $requestOptions);
+    }
+
+    /**
+     * Score a proposed moment for Bhoomi Pujan (ground-breaking, laying a foundation) (20 credits):
+     * tithi, weekday, nakshatra, solar month, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra, paksha,
+     * Jupiter and Venus set, adhika masa. result has score (0-100), grade, is_acceptable,
+     * prohibited_by, factors and warnings; prohibited_by lists the classical prohibitions that
+     * apply (English factor ids), and whenever it is not empty grade is `inauspicious` and
+     * is_acceptable is false. The prohibitions for this purpose are Bhadra, GuruShukraAsta and
+     * AdhikaMasa. result.direction (informational, never scored) gives rahu_mukha and start_digging
+     * for the solar month. Each `factors[]` item has a stable English `id` (e.g. `Tithi`,
+     * `RahuKaal`); `name` and `value` follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * `GET /v1/muhurta/bhoomi-pujan`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function bhoomiPujan(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/bhoomi-pujan', $query, $requestOptions);
     }
 
     /**
@@ -139,8 +261,10 @@ final class Muhurta
 
     /**
      * Find auspicious Griha Pravesh (housewarming) muhurta windows in a date range — checks tithi,
-     * nakshatra, vara, Sun position, and lagna for the ceremony. Each `factors[]` item has a stable
-     * English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     * nakshatra, vara, Sun position, and lagna for the ceremony. result.prohibited_by lists the
+     * classical prohibitions that apply (English factor ids); whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. Each `factors[]` item has a stable English `id`
+     * (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 20 credits per call.
      *
@@ -184,7 +308,68 @@ final class Muhurta
     }
 
     /**
-     * Naamkaran (naming ceremony) muhurta windows. Each `factors[]` item has a stable English `id`
+     * Score a proposed moment for Karnavedha (ear piercing) (20 credits): tithi, weekday,
+     * nakshatra, the Sun's sign, Hari Shayana, Jupiter and Venus set, Rahu Kaal, Yamaganda,
+     * Durmuhurta, Bhadra and adhika masa. result has score (0-100), grade, is_acceptable,
+     * prohibited_by, factors and warnings; prohibited_by lists the classical prohibitions that
+     * apply (English factor ids), and whenever it is not empty grade is `inauspicious` and
+     * is_acceptable is false. The prohibitions for this purpose are GuruShukraAsta, AdhikaMasa,
+     * HariShayana and Bhadra. result.notes holds informational sentences (age by tradition,
+     * festival days) that never change the score. With birthDate (YYYY-MM-DD) a note gives the
+     * child's running day, month and year. Each `factors[]` item has a stable English `id` (e.g.
+     * `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * Wire names: `birthDate` -> `birth_date`.
+     *
+     * `GET /v1/muhurta/karnavedha`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param string|null $birthDate Child's birth date (YYYY-MM-DD). Optional; adds the age note.
+     *     It never changes the score.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function karnavedha(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        ?string $birthDate = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'birth_date', $birthDate);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/karnavedha', $query, $requestOptions);
+    }
+
+    /**
+     * Naamkaran (naming ceremony) muhurta windows. result.prohibited_by lists the classical
+     * prohibitions that apply (English factor ids); whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. Each `factors[]` item has a stable English `id`
      * (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 20 credits per call.
@@ -419,8 +604,170 @@ final class Muhurta
     }
 
     /**
-     * Auspicious wedding (vivah) muhurta windows in a date range. Each `factors[]` item has a
-     * stable English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     * Score a proposed moment for the Upanayan (sacred thread) ceremony (20 credits): tithi,
+     * weekday, nakshatra, the Sun's course, part of the day, Jupiter and Venus set, Rahu Kaal,
+     * Yamaganda, Durmuhurta, Bhadra and adhika masa. result has score (0-100), grade,
+     * is_acceptable, prohibited_by, factors and warnings; prohibited_by lists the classical
+     * prohibitions that apply (English factor ids), and whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. The prohibitions for this purpose are
+     * GuruShukraAsta, AdhikaMasa, Ayana (Dakshinayana) and Bhadra. result.notes holds informational
+     * sentences (age by tradition, festival days) that never change the score. Each `factors[]`
+     * item has a stable English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * `GET /v1/muhurta/upanayan`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function upanayan(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/upanayan', $query, $requestOptions);
+    }
+
+    /**
+     * Score a proposed moment for buying a vehicle or its first use (20 credits): tithi, weekday,
+     * nakshatra, Rahu Kaal, Yamaganda, Durmuhurta and Bhadra. result has score (0-100), grade,
+     * is_acceptable, prohibited_by, factors and warnings; prohibited_by lists the classical
+     * prohibitions that apply (English factor ids), and whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. The prohibition for this purpose is Bhadra. Each
+     * `factors[]` item has a stable English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value`
+     * follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * `GET /v1/muhurta/vahan`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function vahan(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/vahan', $query, $requestOptions);
+    }
+
+    /**
+     * Score a proposed moment for Vidyarambh (a child's first letters) (20 credits): tithi,
+     * weekday, nakshatra, the Sun's course, Rahu Kaal, Yamaganda, Durmuhurta, Bhadra and adhika
+     * masa. result has score (0-100), grade, is_acceptable, prohibited_by, factors and warnings;
+     * prohibited_by lists the classical prohibitions that apply (English factor ids), and whenever
+     * it is not empty grade is `inauspicious` and is_acceptable is false. The prohibitions for this
+     * purpose are AdhikaMasa and Bhadra. result.notes holds informational sentences (age by
+     * tradition, festival days) that never change the score. With birthDate (YYYY-MM-DD) a note
+     * gives the child's running year. Each `factors[]` item has a stable English `id` (e.g.
+     * `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     *
+     * Cost: 20 credits per call.
+     *
+     * Wire names: `birthDate` -> `birth_date`.
+     *
+     * `GET /v1/muhurta/vidyarambh`
+     *
+     * @param float $lat Latitude in decimal degrees.
+     * @param float $lon Longitude in decimal degrees.
+     * @param string $tz Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
+     * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param string|null $birthDate Child's birth date (YYYY-MM-DD). Optional; adds the age note.
+     *     It never changes the score.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function vidyarambh(
+        float $lat,
+        float $lon,
+        string $tz,
+        ?string $date = null,
+        ?string $time = null,
+        Ayanamsa|string|null $ayanamsa = null,
+        ?string $birthDate = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'date', $date ?? Query::todayIn($tz));
+        Query::put($query, 'time', $time);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'birth_date', $birthDate);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/muhurta/vidyarambh', $query, $requestOptions);
+    }
+
+    /**
+     * Auspicious wedding (vivah) muhurta windows in a date range. result.prohibited_by lists the
+     * classical prohibitions that apply (English factor ids); whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. Each `factors[]` item has a stable English `id`
+     * (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 30 credits per call.
      *
@@ -465,8 +812,10 @@ final class Muhurta
 
     /**
      * Find auspicious Vyapar (business/trade) muhurta windows — suitable for starting a business,
-     * signing contracts, launching a product, or opening a shop. Each `factors[]` item has a stable
-     * English `id` (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
+     * signing contracts, launching a product, or opening a shop. result.prohibited_by lists the
+     * classical prohibitions that apply (English factor ids); whenever it is not empty grade is
+     * `inauspicious` and is_acceptable is false. Each `factors[]` item has a stable English `id`
+     * (e.g. `Tithi`, `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 20 credits per call.
      *
@@ -512,8 +861,12 @@ final class Muhurta
     /**
      * Find auspicious Yatra (travel/journey) muhurta windows — avoids Disha Shool (directional
      * inauspiciousness), Rahu Kaal, Nak Shool, and favours Pushya/Hasta/Ashwini/Anuradha nakshatras
-     * for journeys. Each `factors[]` item has a stable English `id` (e.g. `Tithi`, `RahuKaal`);
-     * `name` and `value` follow `lang`.
+     * for journeys. `direction` (N, NE, E, SE, S, SW, W, NW; full names such as north are also
+     * accepted) is the direction of travel: when it is sent the weekday's Disha Shool is checked;
+     * without it there is no direction check. result.prohibited_by lists the classical prohibitions
+     * that apply (English factor ids); whenever it is not empty grade is `inauspicious` and
+     * is_acceptable is false. Each `factors[]` item has a stable English `id` (e.g. `Tithi`,
+     * `RahuKaal`); `name` and `value` follow `lang`.
      *
      * Cost: 20 credits per call.
      *
@@ -525,6 +878,9 @@ final class Muhurta
      * @param string|null $date Date, `YYYY-MM-DD`. Defaults to today in `tz`.
      * @param string|null $time Local time (HH:MM, 24-hour). Defaults to 12:00.
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param string|null $direction Direction of travel (compass point; full names such as north or
+     *     south-east are also accepted). Optional: when it is sent, the weekday's Disha Shool is
+     *     checked and a DishaShool factor is added; without it there is no direction check.
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...). Sent as `lang` and `locale`.
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -540,6 +896,7 @@ final class Muhurta
         ?string $date = null,
         ?string $time = null,
         Ayanamsa|string|null $ayanamsa = null,
+        ?string $direction = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
     ): array {
@@ -550,6 +907,7 @@ final class Muhurta
         Query::put($query, 'date', $date ?? Query::todayIn($tz));
         Query::put($query, 'time', $time);
         Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'direction', $direction);
         Query::put($query, 'lang', $lang);
         Query::put($query, 'locale', $lang);
 

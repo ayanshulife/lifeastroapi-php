@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class ManifestTest extends TestCase
 {
     /** Methods in the Node.js SDK 0.9.1 (and the Python and Dart SDKs). */
-    private const NODE_METHOD_COUNT = 323;
+    private const NODE_METHOD_COUNT = 334;
 
     /** Params the examples list as required that the SDK leaves out on purpose. */
     private const NOT_REALLY_REQUIRED = [

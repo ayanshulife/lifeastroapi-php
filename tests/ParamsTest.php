@@ -304,4 +304,138 @@ final class ParamsTest extends TestCase
         self::assertSame('debilitated', $q['reason']);
         self::assertSame('hi', $q['lang']);
     }
+
+    public function testDashaAshtottariSendsDepthSchemeAndAntarStart(): void
+    {
+        $t = new MockTransport();
+        self::client($t)->dasha->ashtottari(...self::BIRTH, depth: 2, scheme: 27, antarStart: 'next_lord', lang: 'hi');
+        self::assertSame(
+            '/v1/dasha/ashtottari?antar_start=next_lord&date=1990-01-15&depth=2&lang=hi&lat=19.076&locale=hi'
+            . '&lon=72.8777&scheme=27&time=10%3A30&tz=Asia%2FKolkata',
+            $t->lastPathAndQuery(),
+        );
+        self::client($t)->dasha->ashtottariCurrent(
+            ...self::BIRTH,
+            at: '2027-01-15T00:00:00Z',
+            scheme: 28,
+            antarStart: 'maha_lord',
+        );
+        $q = $t->lastQuery();
+        self::assertStringStartsWith('/v1/dasha/ashtottari/current?', $t->lastPathAndQuery());
+        self::assertSame('2027-01-15T00:00:00Z', $q['at']);
+        self::assertSame('28', $q['scheme']);
+        self::assertSame('maha_lord', $q['antar_start']);
+        self::assertSame('1990-01-15', $q['date']);
+    }
+
+    public function testChartArudhaPadasAndUpapadaSendTheLordOptions(): void
+    {
+        $t = new MockTransport();
+        self::client($t)->chart->arudhaPadas(
+            ...self::BIRTH,
+            exception: 'none',
+            scorpioLord: 'ketu',
+            aquariusLord: 'rahu',
+        );
+        self::assertSame(
+            '/v1/chart/arudha-padas?aquarius_lord=rahu&date=1990-01-15&exception=none&lat=19.076&lon=72.8777'
+            . '&scorpio_lord=ketu&time=10%3A30&tz=Asia%2FKolkata',
+            $t->lastPathAndQuery(),
+        );
+        self::client($t)->chart->upapada(...self::BIRTH, exception: 'none', scorpioLord: 'ketu', aquariusLord: 'rahu');
+        $q = $t->lastQuery();
+        self::assertStringStartsWith('/v1/chart/upapada?', $t->lastPathAndQuery());
+        self::assertSame('none', $q['exception']);
+        self::assertSame('ketu', $q['scorpio_lord']);
+        self::assertSame('rahu', $q['aquarius_lord']);
+    }
+
+    public function testChartArgalaSendsItsOptions(): void
+    {
+        $t = new MockTransport();
+        self::client($t)->chart->argala(
+            ...self::BIRTH,
+            house: 7,
+            includeEighth: true,
+            nodeReversal: 'rahu_ketu',
+            vipareetaMinMalefics: 2,
+        );
+        $q = $t->lastQuery();
+        self::assertStringStartsWith('/v1/chart/argala?', $t->lastPathAndQuery());
+        self::assertSame('7', $q['house']);
+        self::assertSame('true', $q['include_eighth']);
+        self::assertSame('rahu_ketu', $q['node_reversal']);
+        self::assertSame('2', $q['vipareeta_min_malefics']);
+        self::client($t)->chart->argala(...self::BIRTH);
+        self::assertArrayNotHasKey('house', $t->lastQuery());
+        self::assertArrayNotHasKey('include_eighth', $t->lastQuery());
+    }
+
+    public function testMuhurtaRitesScoreOneMoment(): void
+    {
+        $t = new MockTransport();
+        $m = ['lat' => 19.076, 'lon' => 72.8777, 'tz' => 'Asia/Kolkata', 'date' => '2027-01-18', 'time' => '10:30'];
+        $calls = [
+            '/v1/muhurta/vahan' => fn () => self::client($t)->muhurta->vahan(...$m),
+            '/v1/muhurta/bhoomi-pujan' => fn () => self::client($t)->muhurta->bhoomiPujan(...$m),
+            '/v1/muhurta/upanayan' => fn () => self::client($t)->muhurta->upanayan(...$m),
+        ];
+        foreach ($calls as $path => $call) {
+            $call();
+            self::assertSame(
+                $path . '?date=2027-01-18&lat=19.076&lon=72.8777&time=10%3A30&tz=Asia%2FKolkata',
+                $t->lastPathAndQuery(),
+            );
+        }
+    }
+
+    public function testMuhurtaSanskarsSendBirthDateAndSex(): void
+    {
+        $t = new MockTransport();
+        $place = ['lat' => 19.076, 'lon' => 72.8777, 'tz' => 'Asia/Kolkata', 'date' => '2027-01-18'];
+        self::client($t)->muhurta->annaprashan(...$place, birthDate: '2026-07-01', sex: 'female');
+        $q = $t->lastQuery();
+        self::assertStringStartsWith('/v1/muhurta/annaprashan?', $t->lastPathAndQuery());
+        self::assertSame('2026-07-01', $q['birth_date']);
+        self::assertSame('female', $q['sex']);
+        self::client($t)->muhurta->vidyarambh(...$place, birthDate: '2022-03-10');
+        self::assertStringStartsWith('/v1/muhurta/vidyarambh?', $t->lastPathAndQuery());
+        self::assertSame('2022-03-10', $t->lastQuery()['birth_date']);
+        self::client($t)->muhurta->karnavedha(...$place, birthDate: '2026-11-01');
+        self::assertStringStartsWith('/v1/muhurta/karnavedha?', $t->lastPathAndQuery());
+        self::assertSame('2026-11-01', $t->lastQuery()['birth_date']);
+        self::client($t)->muhurta->annaprashan(...$place);
+        self::assertArrayNotHasKey('birth_date', $t->lastQuery());
+        self::assertArrayNotHasKey('sex', $t->lastQuery());
+    }
+
+    public function testMuhurtaBestTimeSendsTheNewPurposesAndDirection(): void
+    {
+        $t = new MockTransport();
+        $range = [
+            'lat' => 19.076,
+            'lon' => 72.8777,
+            'tz' => 'Asia/Kolkata',
+            'startDate' => '2027-01-01',
+            'endDate' => '2027-01-31',
+        ];
+        self::client($t)->muhurta->bestTime(...$range, purpose: 'yatra', direction: 'NE');
+        self::assertSame('yatra', $t->lastQuery()['purpose']);
+        self::assertSame('NE', $t->lastQuery()['direction']);
+        foreach (['vyapar', 'vahan', 'bhoomi_pujan'] as $purpose) {
+            self::client($t)->muhurta->bestTime(...$range, purpose: $purpose);
+            self::assertSame($purpose, $t->lastQuery()['purpose']);
+            self::assertArrayNotHasKey('direction', $t->lastQuery());
+        }
+    }
+
+    public function testMuhurtaYatraSendsDirectionOnlyWhenGiven(): void
+    {
+        $t = new MockTransport();
+        $m = ['lat' => 19.076, 'lon' => 72.8777, 'tz' => 'Asia/Kolkata', 'date' => '2027-01-18', 'time' => '07:00'];
+        self::client($t)->muhurta->yatra(...$m, direction: 'W');
+        self::assertSame('W', $t->lastQuery()['direction']);
+        self::client($t)->muhurta->yatra(...$m);
+        self::assertArrayNotHasKey('direction', $t->lastQuery());
+    }
 }

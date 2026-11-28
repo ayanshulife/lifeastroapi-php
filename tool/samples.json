@@ -141,6 +141,19 @@
   "/v1/western/transits/exact": {"from": "2026-01-01T00:00:00Z", "to": "2027-01-01T00:00:00Z"},
   "/v1/vedic/narrative/reference/{family}": {"family": "yoga"},
   "/v1/chart/ashtakvarga/{planet}": {"planet": "Jupiter"},
-  "/v1/festivals/vrat": {"type": "ekadashi"}
+  "/v1/festivals/vrat": {"type": "ekadashi"},
+  "/v1/dasha/ashtottari": {"depth": 2, "scheme": 27, "antarStart": "next_lord"},
+  "/v1/dasha/ashtottari/current": {"at": "2027-01-15T00:00:00Z", "scheme": 28, "antarStart": "maha_lord"},
+  "/v1/chart/arudha-padas": {"exception": "none", "scorpioLord": "ketu", "aquariusLord": "rahu"},
+  "/v1/chart/upapada": {"exception": "parashari", "scorpioLord": "mars", "aquariusLord": "saturn"},
+  "/v1/chart/argala": {"house": 7, "includeEighth": true, "nodeReversal": "rahu_ketu", "vipareetaMinMalefics": 2},
+  "/v1/muhurta/vahan": {"date": "2027-01-18", "time": "10:30"},
+  "/v1/muhurta/bhoomi-pujan": {"date": "2027-01-18", "time": "10:30"},
+  "/v1/muhurta/upanayan": {"date": "2027-01-18", "time": "10:30"},
+  "/v1/muhurta/annaprashan": {"date": "2027-01-18", "time": "10:30", "birthDate": "2026-07-01", "sex": "female"},
+  "/v1/muhurta/vidyarambh": {"date": "2027-01-18", "time": "10:30", "birthDate": "2022-03-10"},
+  "/v1/muhurta/karnavedha": {"date": "2027-01-18", "time": "10:30", "birthDate": "2026-11-01"},
+  "/v1/muhurta/yatra": {"direction": "NE"},
+  "/v1/muhurta/best-time": {"purpose": "yatra", "direction": "NE"}
  }
 }

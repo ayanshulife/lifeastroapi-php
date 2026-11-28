@@ -28,6 +28,144 @@ final class Dasha
     }
 
     /**
+     * Full Ashtottari dasha tree (10 credits): the 108-year cycle of 8 lords from the Moon's
+     * nakshatra at birth, with balance at birth and applicability (the Rahu and paksha conditions,
+     * information only). depth: 1 mahadashas (default), 2 with antardashas, 3 with
+     * pratyantardashas. scheme: 28 (default, with Abhijit) or 27. antarStart: `maha_lord` (default)
+     * or `next_lord`.
+     *
+     * Cost: 10 credits per call.
+     *
+     * Wire names: `houseSystem` -> `house_system`, `antarStart` -> `antar_start`.
+     *
+     * `GET /v1/dasha/ashtottari`
+     *
+     * @param float $lat Birth place latitude in decimal degrees.
+     * @param float $lon Birth place longitude in decimal degrees.
+     * @param string $date Birth date (YYYY-MM-DD).
+     * @param string $time Birth time (HH:MM, 24-hour, local). Defaults to 12:00.
+     * @param string $tz Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
+     *     as `house_system`.
+     * @param int|null $depth Levels to return: 1 = mahadashas (default), 2 = with antardashas, 3 =
+     *     with pratyantardashas.
+     * @param int|null $scheme How the nakshatras of Saturn's group are counted. `28` (default): the
+     *     Brihat Parashara Hora Shastra count with Abhijit, where Saturn owns four nakshatras of
+     *     2.5 years each. `27`: 27 nakshatras, Saturn owns Purva Ashadha, Uttara Ashadha and
+     *     Shravana and its balance is linear over the 40° arc. The two give the same result unless
+     *     the birth Moon is between 253°20' and 293°20' sidereal.
+     * @param string|null $antarStart Lord of the first sub-period. `maha_lord` (default): the
+     *     sub-periods start with the lord of the parent period (BPHS ch. 51 v. 2). `next_lord`:
+     *     they start with the lord after it and end with the parent lord.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function ashtottari(
+        float $lat,
+        float $lon,
+        string $date,
+        string $time,
+        string $tz,
+        Ayanamsa|string|null $ayanamsa = null,
+        HouseSystem|string|null $houseSystem = null,
+        ?int $depth = null,
+        ?int $scheme = null,
+        ?string $antarStart = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'date', $date);
+        Query::put($query, 'time', $time);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'depth', $depth);
+        Query::put($query, 'scheme', $scheme);
+        Query::put($query, 'antar_start', $antarStart);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/dasha/ashtottari', $query, $requestOptions);
+    }
+
+    /**
+     * Ashtottari mahadasha and antardasha running at `at` (UTC, RFC 3339 or YYYY-MM-DD; now when
+     * left out) (10 credits). Same scheme and antarStart options as dasha.ashtottari; a moment
+     * outside the chart's 108 years is a 400 invalid_param.
+     *
+     * Cost: 10 credits per call.
+     *
+     * Wire names: `houseSystem` -> `house_system`, `antarStart` -> `antar_start`.
+     *
+     * `GET /v1/dasha/ashtottari/current`
+     *
+     * @param float $lat Birth place latitude in decimal degrees.
+     * @param float $lon Birth place longitude in decimal degrees.
+     * @param string $date Birth date (YYYY-MM-DD).
+     * @param string $time Birth time (HH:MM, 24-hour, local). Defaults to 12:00.
+     * @param string $tz Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
+     *     as `house_system`.
+     * @param string|null $at UTC moment to find the running dasha for (RFC3339 like
+     *     2027-01-15T00:00:00Z, or YYYY-MM-DD). Defaults to now.
+     * @param int|null $scheme How the nakshatras of Saturn's group are counted. `28` (default): the
+     *     Brihat Parashara Hora Shastra count with Abhijit, where Saturn owns four nakshatras of
+     *     2.5 years each. `27`: 27 nakshatras, Saturn owns Purva Ashadha, Uttara Ashadha and
+     *     Shravana and its balance is linear over the 40° arc. The two give the same result unless
+     *     the birth Moon is between 253°20' and 293°20' sidereal.
+     * @param string|null $antarStart Lord of the first sub-period. `maha_lord` (default): the
+     *     sub-periods start with the lord of the parent period (BPHS ch. 51 v. 2). `next_lord`:
+     *     they start with the lord after it and end with the parent lord.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function ashtottariCurrent(
+        float $lat,
+        float $lon,
+        string $date,
+        string $time,
+        string $tz,
+        Ayanamsa|string|null $ayanamsa = null,
+        HouseSystem|string|null $houseSystem = null,
+        ?string $at = null,
+        ?int $scheme = null,
+        ?string $antarStart = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'date', $date);
+        Query::put($query, 'time', $time);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'at', $at);
+        Query::put($query, 'scheme', $scheme);
+        Query::put($query, 'antar_start', $antarStart);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/dasha/ashtottari/current', $query, $requestOptions);
+    }
+
+    /**
      * Full Char Dasha (Jaimini sign-based dasha) schedule — every mahadasha sign period with
      * start/end dates.
      *

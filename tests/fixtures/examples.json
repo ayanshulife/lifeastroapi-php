@@ -192,6 +192,63 @@
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
  },
+ "/v1/chart/argala": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "1990-01-15",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Birth date (YYYY-MM-DD).",
+   "tz": "Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Birth place latitude in decimal degrees.",
+   "lon": "Birth place longitude in decimal degrees.",
+   "time": "Birth time (HH:MM, 24-hour, local). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "house": "Return only this house (1 to 12 from the lagna). Leave out for all twelve houses.",
+   "include_eighth": "Also return the 8th-place secondary argala, obstructed from the 6th. Default false: most classical sources do not list it.",
+   "node_reversal": "When the places are counted in reverse. `ketu` (default): for a house that holds Ketu (Jaimini Sutras 1.1.10). `rahu_ketu`: for a house that holds Rahu or Ketu (BPHS ch. 31). `none`: never.",
+   "vipareeta_min_malefics": "Number of natural malefics in the 3rd place needed for vipareeta argala. Default 3 (BPHS: three or more).",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/chart/arudha-padas": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "1990-01-15",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Birth date (YYYY-MM-DD).",
+   "tz": "Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Birth place latitude in decimal degrees.",
+   "lon": "Birth place longitude in decimal degrees.",
+   "time": "Birth time (HH:MM, 24-hour, local). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "exception": "What happens when the counted pada falls in the bhava itself or in the 7th from it. `parashari` (default): the 10th from the counted sign is taken (BPHS ch. 29 v. 4-5). `none`: the counted sign always stands (Jaimini Sutras 1.1.29-31 as translated by B. Suryanarain Rao).",
+   "scorpio_lord": "Lord taken for Scorpio: `mars` (default) or `ketu`.",
+   "aquarius_lord": "Lord taken for Aquarius: `saturn` (default) or `rahu`.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
  "/v1/chart/ascendant": {
   "status": 200,
   "required": [
@@ -794,6 +851,34 @@
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
  },
+ "/v1/chart/upapada": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "1990-01-15",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Birth date (YYYY-MM-DD).",
+   "tz": "Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Birth place latitude in decimal degrees.",
+   "lon": "Birth place longitude in decimal degrees.",
+   "time": "Birth time (HH:MM, 24-hour, local). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "exception": "What happens when the counted pada falls in the bhava itself or in the 7th from it. `parashari` (default): the 10th from the counted sign is taken (BPHS ch. 29 v. 4-5). `none`: the counted sign always stands (Jaimini Sutras 1.1.29-31 as translated by B. Suryanarain Rao).",
+   "scorpio_lord": "Lord taken for Scorpio: `mars` (default) or `ketu`.",
+   "aquarius_lord": "Lord taken for Aquarius: `saturn` (default) or `rahu`.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
  "/v1/chart/yogas": {
   "status": 200,
   "required": [
@@ -818,6 +903,63 @@
    "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
    "all": "false (default): present items, plus items whose pattern formed but was cancelled (present:false, cancelled:true). true: also every catalogue id that is absent, with present:false.",
    "gender": "Optional. Narrows Mahabhagya (male day birth / female night birth) exactly like /v1/vedic/narrative/yogas."
+  }
+ },
+ "/v1/dasha/ashtottari": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "1990-01-15",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Birth date (YYYY-MM-DD).",
+   "tz": "Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Birth place latitude in decimal degrees.",
+   "lon": "Birth place longitude in decimal degrees.",
+   "time": "Birth time (HH:MM, 24-hour, local). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "depth": "Levels to return: 1 = mahadashas (default), 2 = with antardashas, 3 = with pratyantardashas.",
+   "scheme": "How the nakshatras of Saturn's group are counted. `28` (default): the Brihat Parashara Hora Shastra count with Abhijit, where Saturn owns four nakshatras of 2.5 years each. `27`: 27 nakshatras, Saturn owns Purva Ashadha, Uttara Ashadha and Shravana and its balance is linear over the 40° arc. The two give the same result unless the birth Moon is between 253°20' and 293°20' sidereal.",
+   "antar_start": "Lord of the first sub-period. `maha_lord` (default): the sub-periods start with the lord of the parent period (BPHS ch. 51 v. 2). `next_lord`: they start with the lord after it and end with the parent lord.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/dasha/ashtottari/current": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "1990-01-15",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30",
+   "at": "2027-01-15T00:00:00Z"
+  },
+  "docs": {
+   "date": "Birth date (YYYY-MM-DD).",
+   "tz": "Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Birth place latitude in decimal degrees.",
+   "lon": "Birth place longitude in decimal degrees.",
+   "time": "Birth time (HH:MM, 24-hour, local). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "at": "UTC moment to find the running dasha for (RFC3339 like 2027-01-15T00:00:00Z, or YYYY-MM-DD). Defaults to now.",
+   "scheme": "How the nakshatras of Saturn's group are counted. `28` (default): the Brihat Parashara Hora Shastra count with Abhijit, where Saturn owns four nakshatras of 2.5 years each. `27`: 27 nakshatras, Saturn owns Purva Ashadha, Uttara Ashadha and Shravana and its balance is linear over the 40° arc. The two give the same result unless the birth Moon is between 253°20' and 293°20' sidereal.",
+   "antar_start": "Lord of the first sub-period. `maha_lord` (default): the sub-periods start with the lord of the parent period (BPHS ch. 51 v. 2). `next_lord`: they start with the lord after it and end with the parent lord.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
  },
  "/v1/dasha/char": {
@@ -1982,6 +2124,35 @@
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
  },
+ "/v1/muhurta/annaprashan": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30",
+   "birth_date": "2026-07-20",
+   "sex": "male"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "birth_date": "Child's birth date (YYYY-MM-DD). Optional; with sex it adds the age note. It never changes the score.",
+   "sex": "Child's sex, for the age note. Optional.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
  "/v1/muhurta/best-time": {
   "status": 200,
   "required": [
@@ -2005,7 +2176,34 @@
    "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
    "lat": "Latitude in decimal degrees.",
    "lon": "Longitude in decimal degrees.",
+   "purpose": "Event the windows are scored for; each purpose uses the scorer of its own /v1/muhurta validator. One of vivah, graha_pravesh, naamkaran, vyapar, yatra, vahan, bhoomi_pujan or general (default).",
+   "direction": "Direction of travel, used only with purpose=yatra (Disha Shool). Optional; full names such as north or south-east are also accepted.",
    "birth_date": "Optional birth date for Chandra Bala and Tara Bala scoring.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/muhurta/bhoomi-pujan": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
    "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
@@ -2056,6 +2254,33 @@
    "lat": "Latitude in decimal degrees.",
    "lon": "Longitude in decimal degrees.",
    "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/muhurta/karnavedha": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30",
+   "birth_date": "2026-07-20"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "birth_date": "Child's birth date (YYYY-MM-DD). Optional; adds the age note. It never changes the score.",
    "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }
@@ -2182,6 +2407,83 @@
    "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri."
   }
  },
+ "/v1/muhurta/upanayan": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/muhurta/vahan": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
+ "/v1/muhurta/vidyarambh": {
+  "status": 200,
+  "required": [
+   "date",
+   "tz",
+   "lat",
+   "lon"
+  ],
+  "params": {
+   "date": "2027-01-18",
+   "tz": "Asia/Kolkata",
+   "lat": "19.076",
+   "lon": "72.8777",
+   "time": "10:30",
+   "birth_date": "2022-01-10"
+  },
+  "docs": {
+   "date": "Date (YYYY-MM-DD).",
+   "tz": "Timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).",
+   "lat": "Latitude in decimal degrees.",
+   "lon": "Longitude in decimal degrees.",
+   "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
+   "birth_date": "Child's birth date (YYYY-MM-DD). Optional; adds the age note. It never changes the score.",
+   "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
+   "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
+  }
+ },
  "/v1/muhurta/vivah": {
   "status": 200,
   "required": [
@@ -2253,7 +2555,7 @@
    "lat": "Latitude in decimal degrees.",
    "lon": "Longitude in decimal degrees.",
    "time": "Local time (HH:MM, 24-hour). Defaults to 12:00.",
-   "direction": "Direction of travel (compass point). Default: E.",
+   "direction": "Direction of travel (compass point; full names such as north or south-east are also accepted). Optional: when it is sent, the weekday's Disha Shool is checked and a DishaShool factor is added; without it there is no direction check.",
    "ayanamsa": "Ayanamsa (sidereal offset) to use. Defaults to lahiri.",
    "lang": "Language of names, labels and readings in the response: `en` (default), `hi`, `mr`, `gu`, `bn`, `te`, `ta`, `kn`, `ml`; `pa` returns names and terms in Punjabi with longer text in English. `locale` is accepted as an alias."
   }

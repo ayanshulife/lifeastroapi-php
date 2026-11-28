@@ -6,7 +6,7 @@ kundli, kundli matching, muhurat, dashas, horoscopes, numerology, tarot and West
 location-aware calculations and pay-per-call billing. Free tier: 1,500 credits a month, no card.
 [Get a key](https://lifeastroapi.com/signup/).
 
-- **Every endpoint**: all 322 endpoints (323 methods, with a shortcut for the navamsa chart) across 23 resource groups (panchang, chart, dasha, milan,
+- **Every endpoint**: all 333 endpoints (334 methods, with a shortcut for the navamsa chart) across 23 resource groups (panchang, chart, dasha, milan,
   transit, horoscope, numerology, muhurta, reports, narrative, remedies, a complete Western
   module and more). Same methods as the official Node.js SDK, generated from the same manifest.
 - **No third-party runtime packages**: the default transport uses `ext-curl` and keeps the
@@ -165,7 +165,7 @@ API expects (`birth.lat`, `boy.date`, `start_date`, ...).
 | **Two people** | `western->synastry->*`, `western->composite->*` | `personA: [...], personB: [...]` |
 | **Rashi** | `horoscope->*` | `rashi: 'aries', date: null, lang: null` |
 | **Date range** | `eclipses->*`, `western->ingresses` | `startDate, endDate` |
-| **Muhurta search** | `muhurta->bestTime` | `lat, lon, tz, startDate, endDate, purpose: null, topN: null, birthDate: null` |
+| **Muhurta search** | `muhurta->bestTime` | `lat, lon, tz, startDate, endDate, purpose: null, topN: null, birthDate: null, direction: null` |
 | **Natal + window** | `transit->sadeSatiWindows`, `transit->windows` | `birth: [...], from: null, tz: null` |
 | **Natal + transit** | `transit->tarabala`, `transit->vedha`, `transit->smallPanoti`, `ashtakavarga->kaksha`, `western->transits->toNatal`, `narrative->transitPhal`, `narrative->dashaPhal`, ... | `birth: [...], date, time, tz` |
 
@@ -249,13 +249,13 @@ $chart = $client->chart->planets(...$arjun, lang: 'ta');   // the plain code wor
 | Group | What it covers |
 |-------|----------------|
 | `panchang` | tithi, nakshatra, yoga, karana, vara, sunrise/sunset, rahu kaal, choghadiya, hora, muhurtas, monthly calendar, composite `basic` / `advanced` |
-| `chart` | planets, ascendant, houses, divisional (D1-D60), dignity, aspects, shadbala, ashtakvarga, avakhada, KP (sub lords, ruling planets, significators, 4-step chain), astro details; data bundles `kundliFacts`, `yogas`, `doshas`, birth-time `sensitivity` |
-| `dasha` | Vimshottari (full, current, 5-level drill-down), Yogini and Chara dashas |
+| `chart` | planets, ascendant, houses, divisional (D1-D60), dignity, aspects, shadbala, ashtakvarga, avakhada, KP (sub lords, ruling planets, significators, 4-step chain), astro details; Jaimini `arudhaPadas`, `upapada`, `argala`; data bundles `kundliFacts`, `yogas`, `doshas`, birth-time `sensitivity` |
+| `dasha` | Vimshottari (full, current, 5-level drill-down), Yogini, Chara and Ashtottari (`ashtottari`, `ashtottariCurrent`) dashas |
 | `milan` | Ashtakoota (total, full, per koota), mangal / nadi / shani dosha, navamsa and dasha compatibility, `overlay`, `summary` |
 | `transit` | positions, sade sati, ashtakavarga, tarabala, vedha, double transit, small panoti, `sadeSatiWindows`, `windows` |
 | `horoscope` | daily, weekly, monthly by rashi |
 | `numerology` | driver, conductor, soul, personality, destiny, full, advanced, challenges, personal periods |
-| `muhurta` | vivah, naamkaran, griha pravesh, vyapar, yatra, best time, chandra / tara bala |
+| `muhurta` | score a moment: vivah, naamkaran, griha pravesh, vyapar, yatra, vahan, bhoomi pujan, upanayan, annaprashan, vidyarambh, karnavedha; best time windows in a date range; chandra / tara bala |
 | `varshaphal` | annual chart, lord, muntha, mudda dasha, harsha bala, tajika yogas |
 | `prashna` | horary answer, chart, arudha, significators, KP horary (1-249) |
 | `eclipses` | solar, lunar, all (date range, local contacts and sutak) |

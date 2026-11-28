@@ -29,6 +29,147 @@ final class Chart
     }
 
     /**
+     * Argala and virodha argala on every house, or on one `house` (1-12) (10 credits): argala from
+     * the 2nd, 4th, 11th and 5th, obstructed from the 12th, 10th, 3rd and 9th, each pair with its
+     * grahas and a status (none, unobstructed, prevails, obstructed, tied), plus vipareeta argala.
+     * includeEighth adds the 8th-place argala (default false); nodeReversal: `ketu` (default),
+     * `rahu_ketu` or `none`; vipareetaMinMalefics: malefics in the 3rd needed for vipareeta argala
+     * (default 3). Display names follow `lang`; *_idx, *_id and status values stay the same in
+     * every language.
+     *
+     * Cost: 10 credits per call.
+     *
+     * Wire names: `houseSystem` -> `house_system`, `includeEighth` -> `include_eighth`,
+     * `nodeReversal` -> `node_reversal`, `vipareetaMinMalefics` -> `vipareeta_min_malefics`.
+     *
+     * `GET /v1/chart/argala`
+     *
+     * @param float $lat Birth place latitude in decimal degrees.
+     * @param float $lon Birth place longitude in decimal degrees.
+     * @param string $date Birth date (YYYY-MM-DD).
+     * @param string $time Birth time (HH:MM, 24-hour, local). Defaults to 12:00.
+     * @param string $tz Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
+     *     as `house_system`.
+     * @param int|null $house Return only this house (1 to 12 from the lagna). Leave out for all
+     *     twelve houses.
+     * @param bool|null $includeEighth Also return the 8th-place secondary argala, obstructed from
+     *     the 6th. Default false: most classical sources do not list it.
+     * @param string|null $nodeReversal When the places are counted in reverse. `ketu` (default):
+     *     for a house that holds Ketu (Jaimini Sutras 1.1.10). `rahu_ketu`: for a house that holds
+     *     Rahu or Ketu (BPHS ch. 31). `none`: never.
+     * @param int|null $vipareetaMinMalefics Number of natural malefics in the 3rd place needed for
+     *     vipareeta argala. Default 3 (BPHS: three or more).
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function argala(
+        float $lat,
+        float $lon,
+        string $date,
+        string $time,
+        string $tz,
+        Ayanamsa|string|null $ayanamsa = null,
+        HouseSystem|string|null $houseSystem = null,
+        ?int $house = null,
+        ?bool $includeEighth = null,
+        ?string $nodeReversal = null,
+        ?int $vipareetaMinMalefics = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'date', $date);
+        Query::put($query, 'time', $time);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'house', $house);
+        Query::put($query, 'include_eighth', $includeEighth);
+        Query::put($query, 'node_reversal', $nodeReversal);
+        Query::put($query, 'vipareeta_min_malefics', $vipareetaMinMalefics);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/chart/argala', $query, $requestOptions);
+    }
+
+    /**
+     * Arudha padas A1 to A12 with the working (10 credits): bhava sign, lord and its sign, count,
+     * exception_applied and the arudha sign and house (A1 is also AL, A12 also UL). exception:
+     * `parashari` (default) or `none`; scorpioLord: `mars` (default) or `ketu`; aquariusLord:
+     * `saturn` (default) or `rahu`. Display names follow `lang`; *_idx, *_id and status values stay
+     * the same in every language.
+     *
+     * Cost: 10 credits per call.
+     *
+     * Wire names: `houseSystem` -> `house_system`, `scorpioLord` -> `scorpio_lord`, `aquariusLord`
+     * -> `aquarius_lord`.
+     *
+     * `GET /v1/chart/arudha-padas`
+     *
+     * @param float $lat Birth place latitude in decimal degrees.
+     * @param float $lon Birth place longitude in decimal degrees.
+     * @param string $date Birth date (YYYY-MM-DD).
+     * @param string $time Birth time (HH:MM, 24-hour, local). Defaults to 12:00.
+     * @param string $tz Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
+     *     as `house_system`.
+     * @param string|null $exception What happens when the counted pada falls in the bhava itself or
+     *     in the 7th from it. `parashari` (default): the 10th from the counted sign is taken (BPHS
+     *     ch. 29 v. 4-5). `none`: the counted sign always stands (Jaimini Sutras 1.1.29-31 as
+     *     translated by B. Suryanarain Rao).
+     * @param string|null $scorpioLord Lord taken for Scorpio: `mars` (default) or `ketu`.
+     * @param string|null $aquariusLord Lord taken for Aquarius: `saturn` (default) or `rahu`.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function arudhaPadas(
+        float $lat,
+        float $lon,
+        string $date,
+        string $time,
+        string $tz,
+        Ayanamsa|string|null $ayanamsa = null,
+        HouseSystem|string|null $houseSystem = null,
+        ?string $exception = null,
+        ?string $scorpioLord = null,
+        ?string $aquariusLord = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'date', $date);
+        Query::put($query, 'time', $time);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'exception', $exception);
+        Query::put($query, 'scorpio_lord', $scorpioLord);
+        Query::put($query, 'aquarius_lord', $aquariusLord);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/chart/arudha-padas', $query, $requestOptions);
+    }
+
+    /**
      * Ascendant (Lagna): sign, degree, nakshatra, pada and lord.
      *
      * Cost: 10 credits per call.
@@ -1345,6 +1486,72 @@ final class Chart
         $path = Query::path('/v1/chart/shadbala/{component}', ['component' => $component]);
 
         return $this->http->requestArray($path, $query, $requestOptions);
+    }
+
+    /**
+     * Upapada Lagna (UL, the arudha of the 12th house) (10 credits): the A12 working, the UL sign
+     * and house, its lord with sign, house and place from the UL, occupants, graha drishti and
+     * rashi drishti on it. Facts only, no judgement. Same options as chart.arudhaPadas. Display
+     * names follow `lang`; *_idx, *_id and status values stay the same in every language.
+     *
+     * Cost: 10 credits per call.
+     *
+     * Wire names: `houseSystem` -> `house_system`, `scorpioLord` -> `scorpio_lord`, `aquariusLord`
+     * -> `aquarius_lord`.
+     *
+     * `GET /v1/chart/upapada`
+     *
+     * @param float $lat Birth place latitude in decimal degrees.
+     * @param float $lon Birth place longitude in decimal degrees.
+     * @param string $date Birth date (YYYY-MM-DD).
+     * @param string $time Birth time (HH:MM, 24-hour, local). Defaults to 12:00.
+     * @param string $tz Birth place timezone: IANA name (Asia/Kolkata) or UTC offset (+05:30).
+     * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
+     * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
+     *     as `house_system`.
+     * @param string|null $exception What happens when the counted pada falls in the bhava itself or
+     *     in the 7th from it. `parashari` (default): the 10th from the counted sign is taken (BPHS
+     *     ch. 29 v. 4-5). `none`: the counted sign always stands (Jaimini Sutras 1.1.29-31 as
+     *     translated by B. Suryanarain Rao).
+     * @param string|null $scorpioLord Lord taken for Scorpio: `mars` (default) or `ketu`.
+     * @param string|null $aquariusLord Lord taken for Aquarius: `saturn` (default) or `rahu`.
+     * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
+     *     ...). Sent as `lang` and `locale`.
+     * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
+     *
+     * @return array<mixed> The decoded JSON response.
+     *
+     * @throws LifeAstroException On an API error or a network failure.
+     */
+    public function upapada(
+        float $lat,
+        float $lon,
+        string $date,
+        string $time,
+        string $tz,
+        Ayanamsa|string|null $ayanamsa = null,
+        HouseSystem|string|null $houseSystem = null,
+        ?string $exception = null,
+        ?string $scorpioLord = null,
+        ?string $aquariusLord = null,
+        Lang|string|null $lang = null,
+        ?RequestOptions $requestOptions = null,
+    ): array {
+        $query = [];
+        Query::put($query, 'lat', $lat);
+        Query::put($query, 'lon', $lon);
+        Query::put($query, 'date', $date);
+        Query::put($query, 'time', $time);
+        Query::put($query, 'tz', $tz);
+        Query::put($query, 'ayanamsa', $ayanamsa);
+        Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'exception', $exception);
+        Query::put($query, 'scorpio_lord', $scorpioLord);
+        Query::put($query, 'aquarius_lord', $aquariusLord);
+        Query::put($query, 'lang', $lang);
+        Query::put($query, 'locale', $lang);
+
+        return $this->http->requestArray('/v1/chart/upapada', $query, $requestOptions);
     }
 
     /**
