@@ -8,6 +8,7 @@ use LifeAstroApi\Pdf\Branding;
 use LifeAstroApi\Pdf\Locales;
 use LifeAstroApi\Pdf\Reports;
 use LifeAstroApi\Pdf\Templates\BrihadSections;
+use LifeAstroApi\Pdf\Templates\NorthIndianChart;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -128,5 +129,28 @@ final class PdfBrihadTest extends TestCase
             ['top' => '26mm', 'bottom' => '16mm', 'left' => '0mm', 'right' => '0mm'],
             BrihadSections::BRIHAD_PDF_MARGIN,
         );
+    }
+
+    public function testChartSymbolsMarkRetroCombustVargottamaAndDignity(): void
+    {
+        self::assertSame('', NorthIndianChart::chartSymbols([]));
+        self::assertSame(
+            '*□↓',
+            NorthIndianChart::chartSymbols(['retro' => true, 'vargottama' => true, 'dignity' => 'debilitated']),
+        );
+        self::assertSame('^↑', NorthIndianChart::chartSymbols(['combust' => true, 'dignity' => 'exalted']));
+        self::assertSame('', NorthIndianChart::chartSymbols(['dignity' => 'own_sign']));
+        $svg = NorthIndianChart::northIndianChartSvg(4, [
+            ['label' => 'श', 'house' => 9, 'retro' => true, 'vargottama' => true, 'dignity' => 'debilitated'],
+        ]);
+        self::assertStringContainsString('>श<tspan font-size="125%">*□↓</tspan></tspan>', $svg);
+    }
+
+    public function testChartLegendIsEscapedAndEmptyWithoutText(): void
+    {
+        self::assertSame('', BrihadSections::chartLegend(null));
+        self::assertSame('', BrihadSections::chartLegend(''));
+        self::assertStringContainsString('* वक्री   ^ अस्त', BrihadSections::chartLegend('* वक्री   ^ अस्त'));
+        self::assertStringContainsString('&lt;b&gt;', BrihadSections::chartLegend('<b>'));
     }
 }

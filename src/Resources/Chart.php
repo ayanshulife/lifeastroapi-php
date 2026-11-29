@@ -324,7 +324,8 @@ final class Chart
     }
 
     /**
-     * Vedic graha drishti (planetary aspects) table.
+     * Vedic graha drishti: the houses each planet aspects, and planet_aspects with the angle and
+     * strength (virupas) of every graha's aspect on every other planet.
      *
      * Cost: 10 credits per call.
      *
@@ -624,7 +625,9 @@ final class Chart
     }
 
     /**
-     * Any divisional (varga) chart, e.g. D1, D9, D10, D60.
+     * Any divisional (varga) chart, e.g. D1, D9, D10, D60, with each planet's dignity. reference
+     * counts the houses from lagna (default), moon, sun or karakamsha (D1: Karakamsha chakra, D9:
+     * Swamsha chakra).
      *
      * Cost: 20 credits per call.
      *
@@ -641,6 +644,9 @@ final class Chart
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
      * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
      *     as `house_system`.
+     * @param string|null $reference Sign counted as house 1: lagna (default), moon (Chandra lagna),
+     *     sun (Surya lagna) or karakamsha (the Atmakaraka's navamsa sign; D1 gives the Karakamsha
+     *     chakra, D9 the Swamsha chakra). Defaults to lagna.
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...). Sent as `lang` and `locale`.
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -658,6 +664,7 @@ final class Chart
         string $tz,
         Ayanamsa|string|null $ayanamsa = null,
         HouseSystem|string|null $houseSystem = null,
+        ?string $reference = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
     ): array {
@@ -669,6 +676,7 @@ final class Chart
         Query::put($query, 'tz', $tz);
         Query::put($query, 'ayanamsa', $ayanamsa);
         Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'reference', $reference);
         Query::put($query, 'lang', $lang);
         Query::put($query, 'locale', $lang);
         $path = Query::path('/v1/chart/divisional/{varga}', ['varga' => $varga]);
@@ -1172,7 +1180,8 @@ final class Chart
     }
 
     /**
-     * Navamsa (D9) divisional chart — convenience alias for divisional('D9').
+     * Navamsa (D9) divisional chart — convenience alias for divisional('D9'). reference=karakamsha
+     * gives the Swamsha chakra.
      *
      * Cost: 20 credits per call.
      *
@@ -1188,6 +1197,9 @@ final class Chart
      * @param Ayanamsa|string|null $ayanamsa Ayanamsa (sidereal offset) to use. Defaults to lahiri.
      * @param HouseSystem|string|null $houseSystem House system (`HouseSystem` case or value), sent
      *     as `house_system`.
+     * @param string|null $reference Sign counted as house 1: lagna (default), moon (Chandra lagna),
+     *     sun (Surya lagna) or karakamsha (the Atmakaraka's navamsa sign; D1 gives the Karakamsha
+     *     chakra, D9 the Swamsha chakra). Defaults to lagna.
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...). Sent as `lang` and `locale`.
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -1204,6 +1216,7 @@ final class Chart
         string $tz,
         Ayanamsa|string|null $ayanamsa = null,
         HouseSystem|string|null $houseSystem = null,
+        ?string $reference = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
     ): array {
@@ -1215,6 +1228,7 @@ final class Chart
         Query::put($query, 'tz', $tz);
         Query::put($query, 'ayanamsa', $ayanamsa);
         Query::put($query, 'house_system', $houseSystem);
+        Query::put($query, 'reference', $reference);
         Query::put($query, 'lang', $lang);
         Query::put($query, 'locale', $lang);
 

@@ -166,6 +166,7 @@ final class KundliBrihad
             'section_chart' => 'Birth Chart Summary',
             'chart_lagna' => 'Lagna Chart',
             'chart_navamsa' => 'Navamsa (D9)',
+            'chart_legend' => '* Retrograde   ^ Combust   □ Vargottama   ↑ Exalted   ↓ Debilitated',
             'section_graha_sthiti' => 'Planetary Positions',
             'section_planets_analysis' => 'Planetary Analysis',
             'section_houses' => 'House Analysis',
@@ -353,6 +354,7 @@ final class KundliBrihad
             'section_chart' => 'जन्म कुंडली सारांश',
             'chart_lagna' => 'लग्न कुण्डली',
             'chart_navamsa' => 'नवमांश कुण्डली',
+            'chart_legend' => '* वक्री   ^ अस्त   □ वर्गोत्तम   ↑ उच्च   ↓ नीच',
             'section_graha_sthiti' => 'ग्रह स्थिति',
             'section_planets_analysis' => 'ग्रह विश्लेषण',
             'section_houses' => 'भाव विश्लेषण',
@@ -540,6 +542,7 @@ final class KundliBrihad
             'section_chart' => 'जन्म कुंडली सारांश',
             'chart_lagna' => 'लग्न कुण्डली',
             'chart_navamsa' => 'नवमांश कुण्डली',
+            'chart_legend' => '* वक्री   ^ अस्त   □ वर्गोत्तम   ↑ उच्च   ↓ नीच',
             'section_graha_sthiti' => 'ग्रह स्थिति',
             'section_planets_analysis' => 'ग्रह विश्लेषण',
             'section_houses' => 'स्थान विश्लेषण',
@@ -727,6 +730,7 @@ final class KundliBrihad
             'section_chart' => 'జన్మ జాతక సారాంశం',
             'chart_lagna' => 'లగ్న చక్రం',
             'chart_navamsa' => 'నవాంశ చక్రం',
+            'chart_legend' => '* వక్రం   ^ అస్తంగతం   □ వర్గోత్తమం   ↑ ఉచ్చ   ↓ నీచ',
             'section_graha_sthiti' => 'గ్రహ స్థితి',
             'section_planets_analysis' => 'గ్రహ విశ్లేషణ',
             'section_houses' => 'భావ విశ్లేషణ',
@@ -914,6 +918,7 @@ final class KundliBrihad
             'section_chart' => 'ஜனன ஜாதகச் சுருக்கம்',
             'chart_lagna' => 'லக்ன சக்கரம்',
             'chart_navamsa' => 'நவாம்ச சக்கரம்',
+            'chart_legend' => '* வக்ரம்   ^ அஸ்தமனம்   □ வர்கோத்தமம்   ↑ உச்சம்   ↓ நீசம்',
             'section_graha_sthiti' => 'கிரக நிலை',
             'section_planets_analysis' => 'கிரக பகுப்பாய்வு',
             'section_houses' => 'வீடுகளின் பகுப்பாய்வு',
@@ -1101,6 +1106,7 @@ final class KundliBrihad
             'section_chart' => 'ಜನ್ಮ ಜಾತಕ ಸಾರಾಂಶ',
             'chart_lagna' => 'ಲಗ್ನ ಕುಂಡಲಿ',
             'chart_navamsa' => 'ನವಾಂಶ ಕುಂಡಲಿ',
+            'chart_legend' => '* ವಕ್ರ   ^ ಅಸ್ತ   □ ವರ್ಗೋತ್ತಮ   ↑ ಉಚ್ಚ   ↓ ನೀಚ',
             'section_graha_sthiti' => 'ಗ್ರಹ ಸ್ಥಿತಿ',
             'section_planets_analysis' => 'ಗ್ರಹ ವಿಶ್ಲೇಷಣೆ',
             'section_houses' => 'ಭಾವ ವಿಶ್ಲೇಷಣೆ',
@@ -1288,6 +1294,7 @@ final class KundliBrihad
             'section_chart' => 'ജന്മജാതക സംഗ്രഹം',
             'chart_lagna' => 'ലഗ്ന ചക്രം',
             'chart_navamsa' => 'നവാംശ ചക്രം',
+            'chart_legend' => '* വക്രം   ^ മൗഢ്യം   □ വർഗോത്തമം   ↑ ഉച്ചം   ↓ നീചം',
             'section_graha_sthiti' => 'ഗ്രഹസ്ഥിതി',
             'section_planets_analysis' => 'ഗ്രഹ വിശകലനം',
             'section_houses' => 'ഭാവ വിശകലനം',
@@ -1475,6 +1482,7 @@ final class KundliBrihad
             'section_chart' => 'જન્મ કુંડળી સારાંશ',
             'chart_lagna' => 'લગ્ન કુંડળી',
             'chart_navamsa' => 'નવાંશ કુંડળી',
+            'chart_legend' => '* વક્રી   ^ અસ્ત   □ વર્ગોત્તમ   ↑ ઉચ્ચ   ↓ નીચ',
             'section_graha_sthiti' => 'ગ્રહ સ્થિતિ',
             'section_planets_analysis' => 'ગ્રહ વિશ્લેષણ',
             'section_houses' => 'ભાવ વિશ્લેષણ',
@@ -1661,6 +1669,7 @@ final class KundliBrihad
             'part_varshaphal' => 'ভাগ 7: বর্ষফল (বার্ষিক)',
             'section_chart' => 'জন্মকুণ্ডলীর সারাংশ',
             'chart_lagna' => 'লগ্ন কুণ্ডলী',
+            'chart_legend' => '* বক্রী   ^ অস্ত   □ বর্গোত্তম   ↑ উচ্চ   ↓ নীচ',
             'chart_navamsa' => 'নবাংশ কুণ্ডলী',
             'section_graha_sthiti' => 'গ্রহের অবস্থান',
             'section_planets_analysis' => 'গ্রহ বিশ্লেষণ',
@@ -1848,6 +1857,7 @@ final class KundliBrihad
             'part_varshaphal' => 'ਭਾਗ 7: ਵਰਸ਼ਫਲ (ਸਾਲਾਨਾ)',
             'section_chart' => 'ਜਨਮ ਕੁੰਡਲੀ ਦਾ ਸਾਰ',
             'chart_lagna' => 'ਲਗਨ ਕੁੰਡਲੀ',
+            'chart_legend' => '* ਵੱਕਰੀ   ^ ਅਸਤ   □ ਵਰਗੋਤਮ   ↑ ਉੱਚ   ↓ ਨੀਚ',
             'chart_navamsa' => 'ਨਵਾਂਸ਼ ਕੁੰਡਲੀ',
             'section_graha_sthiti' => 'ਗ੍ਰਹਿ ਸਥਿਤੀ',
             'section_planets_analysis' => 'ਗ੍ਰਹਿ ਵਿਸ਼ਲੇਸ਼ਣ',
@@ -2837,6 +2847,9 @@ h3.merged-sub {
                 'name' => $p['name_en'] ?? $p['name'] ?? null,
                 'house' => Js::isNum($houseNum) ? $houseNum : NorthIndianChart::jsNumber($houseNum),
                 'retro' => Js::truthy($p['retro'] ?? null),
+                'combust' => Js::truthy($p['combust'] ?? null),
+                'vargottama' => Js::truthy($p['vargottama'] ?? null),
+                'dignity' => $p['dignity'] ?? null,
             ];
         }
         $d1 = BrihadSections::renderNorthChart(
@@ -2868,6 +2881,7 @@ h3.merged-sub {
         }
         $chartsHtml = $d1 !== '' || $d9 !== ''
             ? '<div style="display:flex;justify-content:center;gap:6mm;flex-wrap:wrap;margin:3mm 0;">' . $d1 . $d9 . '</div>'
+                . BrihadSections::chartLegend($label('chart_legend'))
             : '';
 
         $chartBlock = '<section class="section first">
@@ -3036,7 +3050,7 @@ h3.merged-sub {
 <strong>' . $esc($label('divisional_lagna')) . ':</strong>
 ' . $esc($d['lagna_sign'] ?? null) . '
 </div>
-<div style="text-align:center;margin:4mm 0;">' . $dChart . '</div>
+<div style="text-align:center;margin:4mm 0;">' . $dChart . BrihadSections::chartLegend($label('chart_legend')) . '</div>
 <table>
 <thead>
 <tr>

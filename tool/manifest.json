@@ -1713,6 +1713,11 @@
   "cost": 20,
   "extras": [
    {
+    "wire": "reference",
+    "field": "reference",
+    "required": false
+   },
+   {
     "wire": "lang",
     "field": "lang",
     "required": false
@@ -1787,6 +1792,15 @@
     "kind": "scalar",
     "wires": [
      "house_system"
+    ]
+   },
+   {
+    "name": "reference",
+    "type": "string",
+    "required": false,
+    "kind": "scalar",
+    "wires": [
+     "reference"
     ]
    },
    {
@@ -2683,6 +2697,11 @@
   "cost": 20,
   "extras": [
    {
+    "wire": "reference",
+    "field": "reference",
+    "required": false
+   },
+   {
     "wire": "lang",
     "field": "lang",
     "required": false
@@ -2750,6 +2769,15 @@
     "kind": "scalar",
     "wires": [
      "house_system"
+    ]
+   },
+   {
+    "name": "reference",
+    "type": "string",
+    "required": false,
+    "kind": "scalar",
+    "wires": [
+     "reference"
     ]
    },
    {

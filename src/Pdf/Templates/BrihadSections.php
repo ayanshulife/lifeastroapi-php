@@ -236,11 +236,13 @@ final class BrihadSections
     }
 
     /**
-     * Chart planets from `{name, house, retro}` rows, labelled for the locale.
+     * Chart planets from `{name, house, retro, combust, vargottama, dignity}` rows, labelled for
+     * the locale.
      *
      * @param list<mixed> $rows
      *
-     * @return list<array{label: string, house: mixed, retro: mixed, color: string|null}>
+     * @return list<array{label: string, house: mixed, retro: mixed, combust: mixed, vargottama: mixed,
+     *     dignity: mixed, color: string|null}>
      */
     private static function chartPlanets(array $rows, string $locale): array
     {
@@ -261,6 +263,9 @@ final class BrihadSections
                 'label' => $lbl,
                 'house' => $r['house'],
                 'retro' => $r['retro'] ?? null,
+                'combust' => $r['combust'] ?? null,
+                'vargottama' => $r['vargottama'] ?? null,
+                'dignity' => $r['dignity'] ?? null,
                 'color' => NorthIndianChart::PLANET_COLORS[$key] ?? null,
             ];
         }
@@ -1310,5 +1315,16 @@ h3.merged-sub { border-top-color: {$rule}; }
             'varshaphal' => self::renderVarshaphal($label, $d['varshaphal'] ?? null, $locale),
             'mudda' => self::renderMuddaTimeline($label, $d['mudda_timeline'] ?? null, $locale),
         ];
+    }
+
+    /** One line under a chart explaining its symbols ('' when the label is missing). */
+    public static function chartLegend(mixed $text): string
+    {
+        if (!Js::truthy($text)) {
+            return '';
+        }
+
+        return '<div class="chart-legend" style="text-align:center;font-size:8.5pt;color:#5a5a5a;margin:1mm 0 2mm;">'
+            . Shared::esc($text) . '</div>';
     }
 }

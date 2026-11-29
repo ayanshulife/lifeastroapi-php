@@ -1703,6 +1703,19 @@
   }
  },
  {
+  "s": "<b>",
+  "humanize": "<b>",
+  "esc": "&lt;b&gt;",
+  "clean": {
+   "en": "<b>",
+   "hi": "<b>",
+   "mr": "<b>",
+   "te": "<b>",
+   "gu": "<b>",
+   "pa": "<b>"
+  }
+ },
+ {
   "s": "<b>1</b>",
   "humanize": "<b>1</b>",
   "esc": "&lt;b&gt;1&lt;/b&gt;",
@@ -5031,6 +5044,19 @@
   }
  },
  {
+  "s": "debilitated",
+  "humanize": "debilitated",
+  "esc": "debilitated",
+  "clean": {
+   "en": "debilitated",
+   "hi": "debilitated",
+   "mr": "debilitated",
+   "te": "debilitated",
+   "gu": "debilitated",
+   "pa": "debilitated"
+  }
+ },
+ {
   "s": "en",
   "humanize": "en",
   "esc": "en",
@@ -5041,6 +5067,19 @@
    "te": "en",
    "gu": "en",
    "pa": "en"
+  }
+ },
+ {
+  "s": "exalted",
+  "humanize": "exalted",
+  "esc": "exalted",
+  "clean": {
+   "en": "exalted",
+   "hi": "exalted",
+   "mr": "exalted",
+   "te": "exalted",
+   "gu": "exalted",
+   "pa": "exalted"
   }
  },
  {
@@ -5405,6 +5444,19 @@
    "te": "outlook",
    "gu": "outlook",
    "pa": "outlook"
+  }
+ },
+ {
+  "s": "own_sign",
+  "humanize": "own_sign",
+  "esc": "own_sign",
+  "clean": {
+   "en": "own_sign",
+   "hi": "own_sign",
+   "mr": "own_sign",
+   "te": "own_sign",
+   "gu": "own_sign",
+   "pa": "own_sign"
   }
  },
  {

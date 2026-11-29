@@ -386,10 +386,37 @@ final class NorthIndianChart
     }
 
     /**
+     * Chart symbols after a planet label: * retrograde, ^ combust, □ vargottama, ↑ exalted,
+     * ↓ debilitated.
+     *
+     * @param array{retro?: mixed, combust?: mixed, vargottama?: mixed, dignity?: mixed} $p
+     */
+    public static function chartSymbols(array $p): string
+    {
+        $s = '';
+        if (Js::truthy($p['retro'] ?? null)) {
+            $s .= '*';
+        }
+        if (Js::truthy($p['combust'] ?? null)) {
+            $s .= '^';
+        }
+        if (Js::truthy($p['vargottama'] ?? null)) {
+            $s .= '□';
+        }
+        $dignity = $p['dignity'] ?? null;
+        if ($dignity === 'exalted') {
+            $s .= '↑';
+        } elseif ($dignity === 'debilitated') {
+            $s .= '↓';
+        }
+        return $s;
+    }
+
+    /**
      * Render a North-Indian diamond chart as an inline SVG string.
      *
      * @param int $lagnaSignIndex 0-based sign index of house 1 (the lagna sign). Aries = 0.
-     * @param list<array{label: string, house: mixed, retro?: mixed, color?: string|null}> $planets
+     * @param list<array{label: string, house: mixed, retro?: mixed, combust?: mixed, vargottama?: mixed, dignity?: mixed, color?: string|null}> $planets
      *     One planet to place: short label, house (1..12, as in the JSON), optional colour.
      * @param string|null $title Chart title shown above (e.g. "Lagna Kundali").
      * @param int|float|null $size px size of the square. Default 200.
@@ -408,7 +435,7 @@ final class NorthIndianChart
         $lagna = (($lagnaSignIndex % 12) + 12) % 12;
 
         // Group planet labels by house (a JS Map: first-seen order, keys compared by value and type).
-        /** @var array<string, array{house: mixed, planets: list<array{label: string, house: mixed, retro?: mixed, color?: string|null}>}> $byHouse */
+        /** @var array<string, array{house: mixed, planets: list<array{label: string, house: mixed, retro?: mixed, combust?: mixed, vargottama?: mixed, dignity?: mixed, color?: string|null}>}> $byHouse */
         $byHouse = [];
         foreach ($planets as $i => $p) {
             $n = self::jsNumber($p['house']);
@@ -462,7 +489,10 @@ final class NorthIndianChart
                 }
                 $cells = [];
                 foreach ($row as $p) {
-                    $cells[] = '<tspan fill="' . ($p['color'] ?? '#1a2a6c') . '">' . Shared::esc($p['label']) . '</tspan>';
+                    $sym = self::chartSymbols($p);
+                    $symSvg = $sym !== '' ? '<tspan font-size="125%">' . Shared::esc($sym) . '</tspan>' : '';
+                    $cells[] = '<tspan fill="' . ($p['color'] ?? '#1a2a6c') . '">' . Shared::esc($p['label']) . $symSvg
+                        . '</tspan>';
                 }
                 $planetsSvg .= '<text x="' . Js::str(self::svgNumber($cx + $inward * $dx)) . '" y="'
                     . Js::str(self::svgNumber($cy + $dy)) . '" font-size="' . Js::str($layout['size'])
