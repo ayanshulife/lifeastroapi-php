@@ -493,8 +493,13 @@ function methodSrc(m) {
   const I = "    ";
   const lines = methodDoc(m, I);
   const params = ordered(m.params);
-  const sig = params.map((p) => `${nativeType(p)} $${p.name}${p.required ? "" : " = null"}`);
-  sig.push("?RequestOptions $requestOptions = null");
+  const signature = (p) => `${nativeType(p)} $${p.name}${p.required ? "" : " = null"}`;
+  // Keep the existing positional arguments of kundliFacts, including request options.
+  const trailing = m.entry.path === "/v1/chart/kundli-facts"
+    ? params.filter((p) => p.name === "reference")
+    : [];
+  const sig = params.filter((p) => !trailing.includes(p)).map(signature);
+  sig.push("?RequestOptions $requestOptions = null", ...trailing.map(signature));
   if (params.length === 0) {
     lines.push(`${I}public function ${m.method}(${sig[0]}): array`);
     lines.push(`${I}{`);

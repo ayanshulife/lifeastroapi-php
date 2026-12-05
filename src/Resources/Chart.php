@@ -1065,9 +1065,12 @@ final class Chart
      * shadbala, avastha and varga placements; houses with sign, lord, SAV bindus, bhava bala,
      * occupants and aspecting planets; Jaimini chara karakas; avakhada. vargas: comma list (default
      * D9, max 16, D1 rejected). include: shadbala, bhavabala, ashtakvarga, aspects, avastha,
-     * karakas, avakhada, yogas or all (default all but yogas). gender narrows Mahabhagya. Ids only,
-     * no text: planets sun..ketu, sign_index 0-based (Aries=0), house 1-based whole-sign from the
-     * lagna, nakshatra index 0-based (Ashwini=0). Anything not computable is in skipped.
+     * karakas, avakhada, yogas, varga_charts or all (default excludes yogas and varga_charts).
+     * Request include=varga_charts with vargas=D9,D10 to bundle complete charts. reference selects
+     * lagna (default), moon, sun or karakamsha for the bundled charts only. gender narrows
+     * Mahabhagya. Ids only, no text: planets sun..ketu, sign_index 0-based (Aries=0), house 1-based
+     * whole-sign from the lagna, nakshatra index 0-based (Ashwini=0). Anything not computable is in
+     * skipped.
      *
      * Cost: 50 credits per call.
      *
@@ -1085,11 +1088,12 @@ final class Chart
      *     as `house_system`.
      * @param string|null $vargas Comma list of divisional charts (D2..D60, or names such as
      *     navamsa). Default D9. D1 is rejected (planets already carry it); at most 16.
-     * @param string|null $include Comma list of optional sections: shadbala, bhavabala,
-     *     ashtakvarga, aspects, avastha, karakas, avakhada, yogas, or all. Default: every section
-     *     except yogas.
+     * @param string|null $include Comma-separated optional sections. Request varga_charts
+     *     explicitly for complete varga charts, even when using all.
      * @param string|null $gender Optional. Narrows Mahabhagya (male day birth / female night birth)
      *     exactly like /v1/vedic/narrative/yogas.
+     * @param string|null $reference House reference for include=varga_charts: lagna (default),
+     *     moon, sun, or karakamsha.
      * @param Lang|string|null $lang Response language: a `Lang` case or its code (`'hi'`, `'gu'`,
      *     ...). Sent as `lang` and `locale`.
      * @param RequestOptions|null $requestOptions Per-call timeout, raw body or onResponse hook.
@@ -1111,6 +1115,7 @@ final class Chart
         ?string $gender = null,
         Lang|string|null $lang = null,
         ?RequestOptions $requestOptions = null,
+        ?string $reference = null,
     ): array {
         $query = [];
         Query::put($query, 'lat', $lat);
@@ -1123,6 +1128,7 @@ final class Chart
         Query::put($query, 'vargas', $vargas);
         Query::put($query, 'include', $include);
         Query::put($query, 'gender', $gender);
+        Query::put($query, 'reference', $reference);
         Query::put($query, 'lang', $lang);
         Query::put($query, 'locale', $lang);
 
